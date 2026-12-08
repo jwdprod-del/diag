@@ -1,0 +1,1 @@
+{"name":"diaghunter-fr","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"build":"node build.mjs","dev":"npm run build && node dev.mjs"}}

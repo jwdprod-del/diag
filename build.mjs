@@ -1,0 +1,110 @@
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { fields } from './fields.mjs'
+import { departments, services, questions, references } from './content.mjs'
+
+const domain = 'https://diaghunter.fr'
+const contact = 'contact@diaghunter.fr'
+const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const quote = (mission, visit = false) => '/devis' + (mission ? '?mission=' + encodeURIComponent(mission) : visit ? '?visite=oui' : '')
+const button = (text, href = '/devis', secondary = false) => '<a class="button' + (secondary ? ' secondary' : '') + '" href="' + href + '">' + text + ' <span aria-hidden="true">↗</span></a>'
+const heading = (tag, title, intro) => '<div class="section-head"><p class="eyebrow">' + tag + '</p><h2>' + title + '</h2>' + (intro ? '<p>' + intro + '</p>' : '') + '</div>'
+const faq = count => questions.slice(0,count).map(([q,a]) => '<details><summary>' + q + '</summary><p>' + a + '</p></details>').join('')
+const source = '<p class="small"><a href="https://www.inrs.fr/publications/juridique/focus-juridiques/focus-juridique-reperage-amiante-avant-travaux.html">Consulter les règles du repérage avant travaux sur l’INRS ↗</a></p>'
+const logo = '<img src="/logo.webp" width="132" height="36" alt="Diag Hunter">'
+const pages = new Map()
+const page = (path,title,description,body,index = true) => pages.set(path,{title,description,body,index})
+const intro = (eyebrow,title,description) => '<section class="page-intro"><div class="wrap"><a class="back" href="/">← Accueil</a><p class="eyebrow">' + eyebrow + '</p><h1>' + title + '</h1><p>' + description + '</p></div></section>'
+const serviceCards = services.map(([slug,name,description,,icon]) => `<a class="service-card" href="/${slug}"><span class="icon" aria-hidden="true">${icon}</span><h3>${name}</h3><p>${description}</p><span class="card-link">Découvrir la prestation ↗</span></a>`).join('')
+const areaCards = departments.map(([code,name,slug]) => `<a href="/ile-de-france/${slug}"><strong>${code}</strong><span>${name}</span><span class="arrow" aria-hidden="true">↗</span></a>`).join('')
+const refCards = references.map(([name,url,mark]) => `<a href="${url}">${mark ? `<img class="reference-logo" src="/references/${mark}.webp" alt="" loading="lazy">` : ''}<span class="reference-name">${name}</span> <span class="arrow" aria-hidden="true">↗</span></a>`).join('')
+
+page('/','Repérage amiante avant travaux et démolition en Île-de-France','Diag Hunter, spécialiste du repérage amiante avant travaux et démolition en Île-de-France. Devis sans compte, dépôt de plans et possibilité de visite préalable. Plomb et termites.',`
+<section class="hero"><div class="wrap hero-grid">
+  <div class="hero-copy"><p class="eyebrow"><span class="dot"></span> Diagnostic immobilier en Île-de-France</p><h1>Repérage amiante<br>avant <em>travaux</em><br>et démolition</h1>
+  <p>Décrivez votre chantier et transmettez vos plans à Sylvain Poully. Une visite préalable peut être organisée pour préciser le périmètre du devis.</p>
+  <div class="actions">${button('Demander un devis')}${button('Écrire à Sylvain','mailto:' + contact,true)}</div></div>
+  <figure><img src="/chantier.webp" width="1536" height="1024" fetchpriority="high" alt="Plans et casque sur un chantier de réhabilitation"><figcaption>Interventions à Paris et dans les 8 départements franciliens</figcaption></figure>
+</div></section>
+<div class="quick"><div class="wrap"><span><b>✓</b> Demande sans compte</span><span><b>✓</b> Plans, CCTP et programme de travaux</span><span><b>✓</b> Visite préalable sur demande</span></div></div>
+<section class="wrap section" id="prestations">${heading('Prestations','Quel diagnostic pour votre chantier ?','Pour les particuliers, syndics, bailleurs, collectivités et professionnels du bâtiment.')}<div class="services">${serviceCards}</div></section>
+<section class="visit"><div class="wrap split"><div>${heading('Visite préalable','Un chantier complexe ? Rencontrons-nous sur place.','Un site occupé, plusieurs bâtiments ou des accès difficiles peuvent nécessiter une visite avant de chiffrer la mission.')}</div>${button('Demander une visite','/devis?visite=oui')}</div></section>
+<section class="wrap section" id="secteurs">${heading('Île-de-France','Secteurs d’intervention','Basé à Fontenay-aux-Roses, j’interviens dans les huit départements franciliens.')}<div class="areas">${areaCards}</div></section>
+<section class="reference"><div class="wrap section" id="references">${heading('Parcours professionnel','Références de missions passées','Organisations pour lesquelles Sylvain Poully a travaillé au cours de son parcours professionnel.')}<div class="reference-grid">${refCards}</div></div></section>
+<section class="wrap section faq" id="questions">${heading('Préparer votre chantier','Questions fréquentes sur le repérage amiante','Périmètre, documents et accès au site avant la demande de devis.')}<div>${faq(questions.length)}${source}</div></section>
+<section class="closing"><div class="wrap split"><h2>Parlons de votre chantier.</h2>${button('Demander un devis')}</div></section>`)
+
+for (const [slug, name, summary, practical] of services) {
+  page('/' + slug, name + ' en Île-de-France', summary,`
+  ${intro('Prestations',name + ' en Île-de-France',summary)}
+  <section class="wrap section body-copy"><h2>Préparer votre demande</h2><p>${practical}</p><p>Joignez les documents utiles et indiquez les contraintes du site. Une visite préalable peut être organisée pour préciser la mission.</p><div class="actions">${button('Demander un devis', quote(name))}${button('Demander une visite',quote(name) + '&amp;visite=oui',true)}</div></section>
+  ${slug.startsWith('amiante') ? `<section class="wrap section faq">${heading('Repérage amiante','Questions fréquentes')}<div>${faq(questions.length)}${source}</div></section>` : ''}
+  <section class="reference"><div class="wrap section">${heading('Île-de-France','Secteurs d’intervention')}<div class="areas">${areaCards}</div></div></section>`)
+}
+
+for (const [code,name,slug,context] of departments) {
+  page('/ile-de-france/' + slug,'Repérage amiante avant travaux et démolition | ' + name + ' (' + code + ')',
+    'Amiante avant travaux et démolition, plomb et termites dans le département ' + name + '. Demandez un devis et transmettez les plans de votre chantier.',`
+    ${intro('Île-de-France · ' + code,'Repérage amiante avant travaux et démolition — ' + name,context + '. Diag Hunter étudie votre demande à partir du programme de travaux et des accès au bâtiment.')}
+    <section class="wrap section body-copy"><h2>Décrivez votre chantier dans le ${code}</h2><p>Renseignez la commune, le type de bâtiment, les locaux touchés et la date prévue de démarrage. Ajoutez vos plans ou votre CCTP si vous les avez.</p>${button('Demander un devis')}</section>
+    <section class="reference"><div class="wrap section">${heading('Prestations','Diagnostics proposés')}<div class="services">${serviceCards}</div></div></section>`)
+}
+
+function renderField([name,label,limit,required,type,extra]) {
+  const hint = required ? ' <span aria-hidden="true">*</span>' : ''
+  const attributes = ' name="' + name + '" id="' + name + '"' + (required ? ' required' : '')
+  if (type === 'checkbox') return `<label class="checkbox wide"><input type="checkbox"${attributes} value="oui"><span><strong>Je souhaite une visite préalable</strong><small>Indiquez vos créneaux et les conditions d’accès ci-dessus.</small></span></label>`
+  let control
+  if (type === 'select') control = `<select${attributes}><option value="">Sélectionner</option>${extra.map(value => '<option>' + value + '</option>').join('')}</select>`
+  else if (type === 'textarea') control = `<textarea${attributes} maxlength="${limit}" rows="4" placeholder="${name === 'programme' ? 'Ex. remplacement des sols au premier étage, démolition de deux cloisons…' : 'Ex. site occupé, accès sur rendez-vous…'}"></textarea>`
+  else {
+    let extraAttributes = extra ? ' autocomplete="' + extra + '"' : ''
+    if (name === 'postal') extraAttributes += ' inputmode="numeric" pattern="[0-9]{5}"'
+    if (type === 'number') extraAttributes += ' min="0" max="9999999" step="any"'
+    if (name === 'annee') extraAttributes += ' inputmode="numeric" pattern="[0-9]{4}"'
+    control = `<input type="${type}"${attributes} maxlength="${limit}"${extraAttributes}>`
+  }
+  return `<label class="${type === 'textarea' || name === 'adresse' || name === 'documents' ? 'wide' : ''}"><span>${label}${hint}</span>${control}</label>`
+}
+const group = (title, first, last) => `<fieldset><legend>${title}</legend><div class="form-grid">${fields.slice(first,last).map(renderField).join('')}</div></fieldset>`
+
+page('/devis','Demande de devis diagnostic immobilier','Envoyez une demande de devis amiante, plomb ou termites avec vos documents. Demandez une visite préalable en Île-de-France.',`
+${intro('Devis sans compte','Parlons de votre chantier','Décrivez votre mission et joignez les documents disponibles. Les champs marqués d’un astérisque sont obligatoires.')}
+<section class="wrap section quote-layout"><form id="quote" action="/api/devis" method="post" enctype="multipart/form-data">
+  ${group('Vos coordonnées',0,4)}${group('Votre bâtiment et la mission',4,14)}${group('Travaux et visite préalable',14,18)}
+  <fieldset><legend>Documents à joindre</legend><label class="upload"><span>Plans, CCTP, programme de travaux, rapports existants ou photos</span><input type="file" name="pieces" multiple accept=".pdf,.jpg,.jpeg,.png" aria-describedby="pieces-aide"><small id="pieces-aide">PDF, JPG ou PNG. Jusqu’à 5 fichiers et 4 Mo au total.</small></label></fieldset>
+  <div hidden><label>Site web<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
+  <p class="small">Diag Hunter utilise vos coordonnées et documents pour étudier votre demande, répondre et organiser une visite si nécessaire. <a href="/confidentialite">Traitement des données et exercice de vos droits</a>.</p>
+  <button class="button" type="submit">Envoyer ma demande <span aria-hidden="true">↗</span></button><p id="status" role="status" aria-live="polite"></p>
+</form><aside class="guide"><p class="eyebrow">Contact direct</p><h2>Sylvain Poully</h2><p>Diag Hunter<br>Fontenay-aux-Roses, Île-de-France</p><a href="mailto:${contact}">${contact}</a><hr><h3>Un dossier de plus de 4 Mo ?</h3><p>Décrivez la mission dans le formulaire et précisez que vous avez un dossier volumineux. Vous pouvez aussi écrire directement pour convenir d’un mode de transmission adapté.</p></aside></section>`)
+
+page('/confidentialite','Politique de confidentialité et RGPD','Gestion des données du formulaire de devis Diag Hunter et exercice de vos droits.',`
+${intro('Données personnelles','Politique de confidentialité','Comment Diag Hunter traite les informations que vous transmettez pour votre demande.')}
+<section class="wrap section body-copy"><h2>Responsable et finalités</h2><p>Diag Hunter, représentée par Sylvain Poully, reçoit les demandes transmises via ce site. Les données servent à répondre, à préparer un devis et, le cas échéant, à organiser une visite. Le traitement repose sur les mesures précontractuelles demandées par le visiteur ou, pour le suivi des échanges avec les interlocuteurs d’une organisation, sur l’intérêt légitime de Diag Hunter.</p><h2>Données et destinataires</h2><p>Le formulaire recueille les coordonnées et informations sur le chantier, ainsi que les documents que vous choisissez de joindre. Vercel héberge le site et traite les requêtes. Resend transmet les demandes à la boîte ${contact}. L’accès aux dossiers est réservé aux personnes habilitées à traiter la demande et aux prestataires nécessaires à son acheminement.</p><h2>Conservation</h2><p>Les demandes sans suite sont conservées jusqu’à 12 mois après le dernier échange. En cas de mission confiée, les documents de la prestation sont conservés selon les besoins du dossier et les obligations légales applicables.</p><h2>Vos droits</h2><p>Selon les conditions prévues par le RGPD, vous pouvez demander l’accès à vos données, leur rectification, leur effacement, la limitation du traitement, leur portabilité et vous opposer aux traitements fondés sur l’intérêt légitime. Écrivez à <a href="mailto:${contact}">${contact}</a>. Vous pouvez également saisir la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p></section>`,false)
+
+page('/cookies','Cookies','Informations sur les cookies et les traceurs de Diag Hunter.',`
+${intro('Confidentialité','Cookies et traceurs','La navigation et l’envoi d’une demande sont accessibles sans compte.')}
+<section class="wrap section body-copy"><h2>Traceurs utilisés</h2><p>Cette version du site ne dépose aucun cookie applicatif et ne charge aucun outil publicitaire ou de mesure d’audience. Aucun réglage de consentement n’est requis pour utiliser le formulaire.</p><p>Les sites externes accessibles depuis nos liens appliquent leurs propres politiques.</p><a href="/confidentialite">Politique de confidentialité ↗</a></section>`,false)
+
+page('/mentions-legales','Mentions légales','Édition, hébergement et contact Diag Hunter.',`
+${intro('Diag Hunter','Mentions légales','Informations sur l’édition de diaghunter.fr.')}
+<section class="wrap section body-copy"><h2>Éditeur</h2><p>Diag Hunter · Sylvain Poully · Fontenay-aux-Roses (92260)<br><a href="mailto:${contact}">${contact}</a></p><h2>Hébergement</h2><p>Vercel Inc. · <a href="https://vercel.com/contact">Contacter l’hébergeur ↗</a></p></section>`,false)
+
+page('/404','Page introuvable','Retrouvez les prestations Diag Hunter.', intro('Erreur 404','Page introuvable','Retrouvez les diagnostics ou accédez directement à la demande de devis.') + '<div class="wrap section">' + button('Demander un devis') + '</div>',false)
+
+function layout(path, {title,description,body,index}) {
+  const canonical = domain + path
+  const fullTitle = title + ' | Diag Hunter'
+  const schema = JSON.stringify({'@context':'https://schema.org','@type':'ProfessionalService',name:'Diag Hunter',url:domain,email:contact,image:domain+'/chantier.webp',areaServed:departments.map(([,name])=>({'@type':'AdministrativeArea',name}))})
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}/chantier.webp"><link rel="stylesheet" href="/style.css">${path === '/' ? '<script type="application/ld+json">' + schema + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}</head>
+  <body><a class="skip" href="#contenu">Aller au contenu</a><header><div class="wrap header-inner"><a class="brand" href="/">${logo}<span>DIAGNOSTIC IMMOBILIER</span></a><nav aria-label="Navigation principale"><a href="/#prestations">Prestations</a><a href="/#secteurs">Secteurs</a><a href="/#references">Références</a><a href="/#questions">FAQ</a></nav>${button('Demander un devis')}</div></header>
+  <main id="contenu">${body}</main><footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Sylvain Poully · Fontenay-aux-Roses</p><a href="mailto:${contact}">${contact}</a></div><div><h2>Diag Hunter</h2><a href="/#prestations">Prestations</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
+}
+await rm('dist',{recursive:true,force:true})
+await cp('public','dist',{recursive:true})
+for (const [path,data] of pages) {
+  const filename = path === '/' ? 'dist/index.html' : 'dist' + path + '.html'
+  await mkdir(filename.substring(0,filename.lastIndexOf('/')),{recursive:true})
+  await writeFile(filename,layout(path,data))
+}
+await writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: ' + domain + '/sitemap.xml\n')
+await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + [...pages].filter(([,data])=>data.index).map(([path])=>'<url><loc>' + domain + path + '</loc></url>').join('') + '</urlset>')
