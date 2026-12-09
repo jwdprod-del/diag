@@ -18,15 +18,15 @@ const serviceCards = services.map(([slug,name,description,,icon]) => `<a class="
 const areaCards = departments.map(([code,name,slug]) => `<a href="/ile-de-france/${slug}"><strong>${code}</strong><span>${name}</span><span class="arrow" aria-hidden="true">↗</span></a>`).join('')
 const refCards = references.map(([name,url,mark]) => `<a href="${url}">${mark ? `<img class="reference-logo" src="/references/${mark}.webp" alt="" loading="lazy">` : ''}<span class="reference-name">${name}</span> <span class="arrow" aria-hidden="true">↗</span></a>`).join('')
 
-page('/','Repérage amiante avant travaux et démolition en Île-de-France','Diag Hunter, spécialiste du repérage amiante avant travaux et démolition en Île-de-France. Devis sans compte, dépôt de plans et possibilité de visite préalable. Plomb et termites.',`
+page('/','Repérage amiante avant travaux et démolition en Île-de-France','Diag Hunter, spécialiste du repérage amiante avant travaux et démolition en Île-de-France. Rénovation, réhabilitation, curage et démolition partielle. Devis sans compte, plomb et termites.',`
 <section class="hero"><div class="wrap hero-grid">
   <div class="hero-copy"><p class="eyebrow"><span class="dot"></span> Diagnostic immobilier en Île-de-France</p><h1>Repérage amiante<br>avant <em>travaux</em><br>et démolition</h1>
   <p>Décrivez votre chantier et transmettez vos plans à Sylvain Poully. Une visite préalable peut être organisée pour préciser le périmètre du devis.</p>
-  <div class="actions">${button('Demander un devis')}${button('Écrire à Sylvain','mailto:' + contact,true)}</div></div>
+  <div class="actions">${button('Demander un devis')}</div></div>
   <figure><img src="/chantier.webp" width="1536" height="1024" fetchpriority="high" alt="Plans et casque sur un chantier de réhabilitation"><figcaption>Interventions à Paris et dans les 8 départements franciliens</figcaption></figure>
 </div></section>
 <div class="quick"><div class="wrap"><span><b>✓</b> Demande sans compte</span><span><b>✓</b> Plans, CCTP et programme de travaux</span><span><b>✓</b> Visite préalable sur demande</span></div></div>
-<section class="wrap section" id="prestations">${heading('Prestations','Quel diagnostic pour votre chantier ?','Pour les particuliers, syndics, bailleurs, collectivités et professionnels du bâtiment.')}<div class="services">${serviceCards}</div></section>
+<section class="wrap section" id="prestations">${heading('Prestations','Quel diagnostic pour votre chantier ?','Pour vos travaux de rénovation, travaux de réhabilitation, travaux de curage ou travaux de démolition partielle. Prestations pour les particuliers et les professionnels du bâtiment.')}<div class="services">${serviceCards}</div></section>
 <section class="visit"><div class="wrap split"><div>${heading('Visite préalable','Un chantier complexe ? Rencontrons-nous sur place.','Un site occupé, plusieurs bâtiments ou des accès difficiles peuvent nécessiter une visite avant de chiffrer la mission.')}</div>${button('Demander une visite','/devis?visite=oui')}</div></section>
 <section class="wrap section" id="secteurs">${heading('Île-de-France','Secteurs d’intervention','Basé à Fontenay-aux-Roses, j’interviens dans les huit départements franciliens.')}<div class="areas">${areaCards}</div></section>
 <section class="reference"><div class="wrap section" id="references">${heading('Parcours professionnel','Références de missions passées','Organisations pour lesquelles Sylvain Poully a travaillé au cours de son parcours professionnel.')}<div class="reference-grid">${refCards}</div></div></section>
@@ -52,6 +52,7 @@ for (const [code,name,slug,context] of departments) {
 function renderField([name,label,limit,required,type,extra]) {
   const hint = required ? ' <span aria-hidden="true">*</span>' : ''
   const attributes = ' name="' + name + '" id="' + name + '"' + ' data-mail-label="' + escape(label) + '"' + (required ? ' required' : '')
+  if (type === 'choices') return `<fieldset class="wide mission-options"><legend>${label}${hint}</legend><p class="small">Cochez les diagnostics à inclure dans votre demande.</p><div class="form-grid">${extra.map(value => `<label class="checkbox"><input type="checkbox" name="${name}" value="${escape(value)}"><span>${value}</span></label>`).join('')}</div></fieldset>`
   if (type === 'checkbox') return `<label class="checkbox wide"><input type="checkbox"${attributes} value="oui"><span><strong>Je souhaite une visite préalable</strong><small>Indiquez vos créneaux et les conditions d’accès ci-dessus.</small></span></label>`
   let control
   if (type === 'select') control = `<select${attributes}><option value="">Sélectionner</option>${extra.map(value => '<option>' + value + '</option>').join('')}</select>`
@@ -63,21 +64,25 @@ function renderField([name,label,limit,required,type,extra]) {
     if (name === 'annee') extraAttributes += ' inputmode="numeric" pattern="[0-9]{4}"'
     control = `<input type="${type}"${attributes} maxlength="${limit}"${extraAttributes}>`
   }
-  return `<label class="${type === 'textarea' || name === 'adresse' || name === 'documents' ? 'wide' : ''}"><span>${label}${hint}</span>${control}</label>`
+  const other = type === 'select' && extra.includes('Autre')
+    ? `<div data-conditional="${name}" data-value="Autre" hidden><label><span>${name === 'profil' ? 'Précisez votre rôle ou profession' : 'Précisez le type de bâtiment'}</span><input name="${name}_autre" maxlength="160" data-mail-label="${name === 'profil' ? 'Précision sur le rôle' : 'Précision sur le bâtiment'}" data-required disabled></label></div>`
+    : ''
+  const reminder = name === 'documents' ? `<div data-conditional="documents" data-value="Oui" hidden><label class="checkbox"><input type="checkbox" name="documents_rappel" value="oui" data-mail-label="Rappel de joindre les documents confirmé" data-required disabled><span>Je n’oublie pas de joindre mes rapports, photos et autres éléments nécessaires au devis.</span></label></div>` : ''
+  return `<div class="${type === 'textarea' || name === 'adresse' || name === 'documents' ? 'wide' : ''}"><label><span>${label}${hint}</span>${control}</label>${other}${reminder}</div>`
 }
 const group = (title, first, last) => `<fieldset><legend>${title}</legend><div class="form-grid">${fields.slice(first,last).map(renderField).join('')}</div></fieldset>`
 
 page('/devis','Demande de devis diagnostic immobilier','Envoyez une demande de devis amiante, plomb ou termites avec vos documents. Demandez une visite préalable en Île-de-France.',`
 ${intro('Devis sans compte','Parlons de votre chantier','Décrivez votre mission. Vous pourrez joindre vos documents dans votre messagerie. Les champs marqués d’un astérisque sont obligatoires.')}
-<section class="wrap section quote-layout"><form id="quote" action="mailto:${contact}" method="post">
-  ${group('Vos coordonnées',0,4)}${group('Votre bâtiment et la mission',4,14)}${group('Travaux et visite préalable',14,18)}
-  <p>Ajoutez vos plans, CCTP, rapports ou photos directement en pièce jointe dans votre messagerie.</p>
+<section class="wrap section quote-layout"><form id="quote" method="post">
+  ${group('Vos coordonnées',0,4)}${group('Votre bâtiment et la mission',4,14)}${group('Travaux et contraintes',14,16)}${group('Documents et visite',16,18)}
+  <p><strong>Important.</strong> Joignez tous les documents disponibles, notamment vos plans, CCTP, programmes de travaux, rapports et photos, dans votre messagerie avant d’envoyer la demande.</p>
   <p class="small">Diag Hunter utilise vos coordonnées et documents pour étudier votre demande, répondre et organiser une visite si nécessaire. <a href="/confidentialite">Traitement des données et exercice de vos droits</a>.</p>
   <button class="button" type="submit" disabled>Ouvrir ma messagerie <span aria-hidden="true">↗</span></button>
-  <noscript><p>Écrivez directement à <a href="mailto:${contact}">${contact}</a>.</p></noscript>
+  <noscript><p>Activez JavaScript pour préparer votre demande de devis.</p></noscript>
   <p id="status" role="status" aria-live="polite"></p>
   <div id="mail-copy" hidden><label>Texte à copier dans votre e-mail<textarea id="mail-text" rows="8" readonly></textarea></label></div>
-</form><aside class="guide"><p class="eyebrow">Contact direct</p><h2>Sylvain Poully</h2><p>Diag Hunter<br>Fontenay-aux-Roses, Île-de-France</p><a href="mailto:${contact}">${contact}</a></aside></section>`)
+</form></section>`)
 
 page('/confidentialite','Politique de confidentialité et RGPD','Gestion des données du formulaire de devis Diag Hunter et exercice de vos droits.',`
 ${intro('Données personnelles','Politique de confidentialité','Comment Diag Hunter traite les informations que vous transmettez pour votre demande.')}
@@ -96,10 +101,10 @@ page('/404','Page introuvable','Retrouvez les prestations Diag Hunter.', intro('
 function layout(path, {title,description,body,index}) {
   const canonical = domain + path
   const fullTitle = title + ' | Diag Hunter'
-  const schema = JSON.stringify({'@context':'https://schema.org','@type':'ProfessionalService',name:'Diag Hunter',url:domain,email:contact,image:domain+'/chantier.webp',areaServed:departments.map(([,name])=>({'@type':'AdministrativeArea',name}))})
+  const schema = JSON.stringify({'@context':'https://schema.org','@type':'ProfessionalService',name:'Diag Hunter',url:domain,image:domain+'/chantier.webp',areaServed:departments.map(([,name])=>({'@type':'AdministrativeArea',name}))})
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}/chantier.webp"><link rel="stylesheet" href="/style.css">${path === '/' ? '<script type="application/ld+json">' + schema + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}</head>
   <body><a class="skip" href="#contenu">Aller au contenu</a><header><div class="wrap header-inner"><a class="brand" href="/">${logo}<span>DIAGNOSTIC IMMOBILIER</span></a><nav aria-label="Navigation principale"><a href="/#prestations">Prestations</a><a href="/#secteurs">Secteurs</a><a href="/#references">Références</a><a href="/#questions">FAQ</a></nav>${button('Demander un devis')}</div></header>
-  <main id="contenu">${body}</main><footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Sylvain Poully · Fontenay-aux-Roses</p><a href="mailto:${contact}">${contact}</a></div><div><h2>Diag Hunter</h2><a href="/#prestations">Prestations</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
+  <main id="contenu">${body}</main><footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Sylvain Poully · Fontenay-aux-Roses</p></div><div><h2>Diag Hunter</h2><a href="/#prestations">Prestations</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
 }
 await rm('dist',{recursive:true,force:true})
 await cp('public','dist',{recursive:true})
