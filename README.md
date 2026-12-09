@@ -26,3 +26,27 @@ Le formulaire ouvre un brouillon adressé à `contact@diaghunter.fr` dans la mes
 - [Google Search Central — Guide SEO](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
 
 Les logos CDC Habitat, Legendre et VINCI Construction proviennent de leurs sites institutionnels. Les visuels RATP, Bouygues Construction et DGA proviennent des fichiers d’identité correspondants sur Wikimedia Commons. Le logo SNCF est repris de l’étude de cas MySmartJourney consacrée à la SNCF. Les liens visibles mènent aux sites institutionnels. L’image de chantier est une illustration créée pour le site.
+
+## Chatbot Ollama de diaghunter.fr
+
+Le site appelle `/api/conversation` sur Vercel. Cette fonction appelle une passerelle HTTPS dédiée avec un jeton secret. La passerelle relaie vers le modèle Ollama local et utilise les fiches publiques de ce dépôt comme base d’orientation. Le site affiche le guide thématique lorsque l’IA est indisponible. Aucun compte Captain Hunter ou accès au dépôt du .com n’est requis.
+
+### Sur le PC Windows qui exécute Ollama
+
+1. Récupérer la dernière version de ce dépôt avec GitHub Desktop. Dans PowerShell, depuis le dossier du projet, lancer `ollama list` et relever le nom exact d’un modèle local conversationnel.
+2. Choisir le modèle et démarrer la passerelle (Node.js 22 ou supérieur). Le jeton est propre au .fr et la deuxième commande le copie pour la configuration Vercel.
+
+```powershell
+$env:DIAG_OLLAMA_GATEWAY_TOKEN = node -p "require('node:crypto').randomBytes(32).toString('hex')"
+$env:DIAG_OLLAMA_GATEWAY_TOKEN | Set-Clipboard
+$env:DIAG_OLLAMA_MODEL = 'NOM-DU-MODELE-LOCAL'
+node .\ollama-gateway.mjs
+```
+
+3. Publier **uniquement la passerelle locale `127.0.0.1:4783`** derrière un tunnel HTTPS stable, par exemple Tailscale Funnel si disponible sur le PC. Avec Tailscale déjà connecté et Funnel autorisé, lancer `tailscale funnel --bg 4783` dans une autre fenêtre et relever l’URL HTTPS affichée. La route à renseigner est cette URL suivie de `/conversation`. La passerelle vérifie le jeton avant d’interroger le modèle. Le port Ollama 11434 reste local.
+
+### Sur Vercel, dans le projet diag
+
+Ajouter en Production `DIAG_OLLAMA_GATEWAY_URL` (URL HTTPS complète se terminant par `/conversation`) et `DIAG_OLLAMA_GATEWAY_TOKEN` (valeur du presse-papiers), puis redéployer. Garder la même clé au redémarrage du PC. Conserver cette clé dans un gestionnaire de mots de passe et ne jamais la partager ni la committer. Le PC, Ollama, le tunnel et la passerelle doivent rester actifs pour les réponses IA.
+
+Références : [API Ollama](https://docs.ollama.com/api/chat), [Tailscale Funnel](https://tailscale.com/docs/reference/tailscale-cli/funnel).
