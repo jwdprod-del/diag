@@ -1,3 +1,4 @@
+import { roadSurvey } from './enrobes.mjs'
 import { visualControl } from './content.mjs'
 
 export const steps = [
@@ -34,6 +35,15 @@ export const methods = [
     method: 'Après le traitement et le nettoyage, l’examen porte sur les surfaces accessibles. L’opérateur recherche les résidus visibles et relève les écarts. En présence d’un confinement, les étapes se coordonnent avec sa dépose.',
     report: 'Le compte rendu indique l’étape, les zones vues, les observations, les écarts localisés et la conclusion. Les résultats d’empoussièrement dans l’air relèvent d’un contrôle distinct.',
     source: visualControl.sources[1]
+  },
+  {
+    id: roadSurvey.slug,
+    title: roadSurvey.name,
+    context: 'Chaussées, voies d’accès et parkings extérieurs avant rabotage, fraisage ou démolition.',
+    scope: 'L’emprise, la profondeur de travaux et l’historique des reprises de chaussée guident le choix des points.',
+    method: 'Quand ils sont nécessaires, les carottages documentent les couches de chaussée concernées. Les points et les couches sont identifiés séparément avant transmission des échantillons au laboratoire.',
+    report: 'Les résultats amiante et HAP sont rattachés au point, à la profondeur et aux couches analysées. Le rapport précise les zones examinées et les limites de l’intervention.',
+    source: roadSurvey.sources[0]
   },
   {
     id: 'plomb',

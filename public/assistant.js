@@ -4,7 +4,26 @@ if (form) {
   const field = form.elements.question
   const status = document.querySelector('#conversation-status')
   const submit = form.querySelector('button[type="submit"]')
-  const topics = [...document.querySelectorAll('[data-orientation-topic]')]
+  const template = document.querySelector('#chat-topic-data')
+  const topics = [...(template?.content ?? document).querySelectorAll('[data-orientation-topic]')]
+  const topicById = new Map(topics.map(topic => [topic.id, topic]))
+  const overlay = form.closest('.chat-overlay')
+  if (overlay) {
+    const summary = overlay.querySelector('summary')
+    const close = overlay.querySelector('[data-chat-close]')
+    const dismiss = () => {
+      overlay.open = false
+      summary.focus()
+    }
+    close.hidden = false
+    close.addEventListener('click', dismiss)
+    overlay.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && overlay.open) {
+        event.preventDefault()
+        dismiss()
+      }
+    })
+  }
   const history = []
   let pending = false
   const words = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').match(/[a-z0-9]+/g) ?? []
@@ -23,7 +42,8 @@ if (form) {
     }
     thread.append(message)
     while (thread.children.length > 12) thread.firstElementChild.remove()
-    message.scrollIntoView({block:'nearest'})
+    if (overlay) thread.scrollTop = thread.scrollHeight
+    else message.scrollIntoView({block:'nearest'})
   }
 
   function showTopic(topic) {
@@ -39,7 +59,7 @@ if (form) {
     button.addEventListener('click', () => {
       if (pending) return
       addMessage('Vous', button.textContent)
-      showTopic(document.getElementById(button.dataset.topicButton))
+      showTopic(topicById.get(button.dataset.topicButton))
     })
   }
   form.addEventListener('submit', async event => {

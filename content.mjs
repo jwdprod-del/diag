@@ -1,3 +1,5 @@
+import { roadSurvey } from './enrobes.mjs'
+
 export const departments = [
   ['75','Paris','paris','Appartements, commerces et immeubles en copropriété'],
   ['77','Seine-et-Marne','seine-et-marne','Maisons, ensembles immobiliers et bâtiments d’activité'],
@@ -59,3 +61,5 @@ export const visualControl = {
 }
 
 services.splice(2, 0, [visualControl.slug, visualControl.name, visualControl.description, visualControl.documents, '◎'])
+
+services.splice(3, 0, [roadSurvey.slug, roadSurvey.name, roadSurvey.description, roadSurvey.documents, '▧'])

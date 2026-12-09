@@ -162,7 +162,7 @@ small { display: block; color: var(--muted); font-weight: 400; }
   .method-nav { border-top: 0; padding-top: 0; }
 }
 @media (min-width: 1120px) {
-  .services { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .header-inner nav { flex-wrap: wrap; column-gap: clamp(10px, 1.6vw, 23px); row-gap: 5px; }
@@ -220,3 +220,17 @@ small { display: block; color: var(--muted); font-weight: 400; }
   .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .areas a { gap: 5px; padding: 8px; overflow-wrap: anywhere; }
 }
+
+.chat-overlay { position: fixed; z-index: 8; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); width: fit-content; }
+.chat-overlay > summary { cursor: pointer; min-height: 46px; display: flex; align-items: center; padding: 8px 14px; border-radius: 999px; background: #ff8200; color: #24211d; font-weight: 800; border: 1px solid #9a4800; box-shadow: 0 3px 14px #0003; }
+.chat-overlay[open] > summary { position: absolute; right: 0; bottom: 0; }
+.chat-panel { width: min(355px, calc(100vw - 28px)); max-height: min(540px, calc(100dvh - 82px)); overflow: auto; margin-bottom: 56px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 26px #0003; background: var(--paper); color: var(--ink); }
+.chat-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chat-panel-header button { cursor: pointer; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 6px; background: white; font: inherit; font-size: 1.35rem; }
+.chat-panel #orientation-thread { overflow: auto; max-height: 175px; }
+.chat-panel #orientation-form label { flex-basis: 100%; }
+.chat-panel #orientation-form > .button { min-height: 44px; padding: 6px 12px; }
+.chat-panel .orientation-topics { margin-block: 9px; gap: 6px; }
+.chat-panel .orientation-topics .button { min-height: 44px; font-size: .82rem; padding: 5px 8px; }
+.method-photo { display: block; width: 100%; height: auto; margin-bottom: 12px; border-radius: 7px; }
+.sampling-title { margin-top: 24px; }
