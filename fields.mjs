@@ -1,4 +1,6 @@
-export const missions = ['Amiante avant travaux', 'Amiante avant démolition', 'Plomb', 'Termites', 'À déterminer']
+import { visualControl } from './content.mjs'
+
+export const missions = ['Amiante avant travaux', 'Amiante avant démolition', visualControl.name, 'Plomb', 'Termites', 'À déterminer']
 export const fields = [
   ['nom','Nom et prénom',120,true,'text','name'],
   ['societe','Société ou organisme',160,false,'text','organization'],

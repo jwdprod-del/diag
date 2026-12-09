@@ -34,3 +34,28 @@ export const references = [
   ['Bouygues Construction','https://www.bouygues-construction.com/','bouygues'],
   ['Direction générale de l’armement','https://www.defense.gouv.fr/dga','dga']
 ]
+
+export const visualControl = {
+  slug: 'controle-visuel-apres-desamiantage',
+  name: 'Contrôle visuel après désamiantage',
+  description: 'Examen visuel des surfaces traitées après retrait ou confinement de matériaux amiantés à Paris et en Île-de-France. Intervention avant restitution des locaux, selon le périmètre et le phasage du chantier.',
+  documents: 'Transmettez les plans des zones traitées, le repérage initial, le descriptif des travaux et le calendrier. Précisez l’étape à programmer, les accès et le contact de l’entreprise de désamiantage.',
+  sources: [
+    ['Code de la santé publique · Article R. 1334-29-3','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000024117053'],
+    ['AFNOR · NF X 46-021, septembre 2021','https://www.boutique.afnor.org/fr-fr/norme/nf-x46021/traitement-de-lamiante-dans-les-immeubles-batis-examen-visuel-des-surfaces-/fa199195/262794']
+  ],
+  questions: [
+    ['À quoi sert le contrôle visuel après désamiantage ?','Aussi appelé examen visuel des surfaces traitées, il vérifie l’état des zones concernées par les travaux. L’opérateur recherche notamment des résidus visibles et relève les écarts ou les parties non examinées.'],
+    ['L’examen visuel après désamiantage est-il obligatoire ?','L’article R. 1334-29-3 du Code de la santé publique prévoit, dans les situations qu’il vise, un examen visuel avant restitution après traitement de matériaux de la liste A. Il s’applique aussi aux travaux sur des matériaux de la liste B réalisés à l’intérieur de bâtiments occupés ou fréquentés. Le dossier permet de déterminer les dispositions applicables.'],
+    ['Quand programmer la première et la deuxième étape ?','Lorsqu’un confinement est en place, le phasage de la mission distingue une première étape avant sa dépose et une seconde après sa dépose. Réservez les créneaux avec l’entreprise de désamiantage en tenant compte des zones, des accès et du calendrier de restitution.'],
+    ['Qui commande le contrôle visuel ?','Dans les cas prévus par le Code de la santé publique, le propriétaire fait procéder à l’examen. En pratique, son représentant, le syndic ou le maître d’ouvrage peut coordonner la mission avec l’entreprise de désamiantage.'],
+    ['Quelle différence entre examen visuel et mesure d’empoussièrement ?','L’examen porte sur les surfaces visibles. La mesure d’empoussièrement porte sur les fibres d’amiante dans l’air. Ces contrôles se complètent selon le cadre applicable. Le compte rendu visuel ne donne aucun résultat de mesure d’air.'],
+    ['Quels documents fournir pour obtenir un devis ?','Joignez vos plans ou croquis, le rapport de repérage initial, le descriptif des travaux, le phasage et les dates souhaitées. Indiquez les surfaces ou ouvrages traités et les contraintes d’accès.'],
+    ['Que se passe-t-il si des résidus visibles sont relevés ?','Le compte rendu localise les écarts constatés. Selon le résultat, une reprise du nettoyage ou du traitement et un nouvel examen peuvent être nécessaires avant de poursuivre les opérations de restitution.'],
+    ['Quel document est remis après la visite ?','Le compte rendu précise la zone et l’étape examinées, les observations, les limites de l’examen et la conclusion. Les écarts éventuels sont localisés pour faciliter les reprises.'],
+    ['Combien coûte un contrôle visuel après désamiantage ?','Le devis dépend du nombre de zones, des étapes et déplacements, de la taille et de la configuration du chantier ainsi que des contraintes d’accès. Un phasage détaillé aide à chiffrer le nombre de visites.'],
+    ['Intervenez-vous à Paris et dans les autres départements franciliens ?','Diag Hunter étudie les demandes à Paris, en Seine-et-Marne, dans les Yvelines, en Essonne, dans les Hauts-de-Seine, en Seine-Saint-Denis, dans le Val-de-Marne et dans le Val-d’Oise.']
+  ]
+}
+
+services.splice(2, 0, [visualControl.slug, visualControl.name, visualControl.description, visualControl.documents, '◎'])

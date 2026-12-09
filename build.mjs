@@ -1,6 +1,6 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { fields } from './fields.mjs'
-import { departments, services, questions, references } from './content.mjs'
+import { departments, services, questions, references, visualControl } from './content.mjs'
 import { methods, steps } from './methodes.mjs'
 
 const domain = 'https://diaghunter.fr'
@@ -9,7 +9,7 @@ const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&l
 const quote = (mission, visit = false) => '/devis' + (mission ? '?mission=' + encodeURIComponent(mission) : visit ? '?visite=oui' : '')
 const button = (text, href = '/devis', secondary = false) => '<a class="button' + (secondary ? ' secondary' : '') + '" href="' + href + '">' + text + ' <span aria-hidden="true">↗</span></a>'
 const heading = (tag, title, intro) => '<div class="section-head"><p class="eyebrow">' + tag + '</p><h2>' + title + '</h2>' + (intro ? '<p>' + intro + '</p>' : '') + '</div>'
-const faq = count => questions.slice(0,count).map(([q,a]) => '<details><summary>' + q + '</summary><p>' + a + '</p></details>').join('')
+const renderFaq = entries => entries.map(([q,a]) => '<details><summary>' + q + '</summary><p>' + a + '</p></details>').join('')
 const source = '<p class="small"><a href="https://www.inrs.fr/publications/juridique/focus-juridiques/focus-juridique-reperage-amiante-avant-travaux.html">Consulter les règles du repérage avant travaux sur l’INRS ↗</a></p>'
 const logo = '<img src="/logo.webp" width="132" height="36" alt="Diag Hunter">'
 const pages = new Map()
@@ -19,7 +19,7 @@ const serviceCards = services.map(([slug,name,description,,icon]) => `<a class="
 const areaCards = departments.map(([code,name,slug]) => `<a href="/ile-de-france/${slug}"><strong>${code}</strong><span>${name}</span><span class="arrow" aria-hidden="true">↗</span></a>`).join('')
 const refCards = references.map(([name,url,mark]) => `<a href="${url}">${mark ? `<img class="reference-logo" src="/references/${mark}.webp" alt="" loading="lazy">` : ''}<span class="reference-name">${name}</span> <span class="arrow" aria-hidden="true">↗</span></a>`).join('')
 
-page('/','Repérage amiante avant travaux et démolition en Île-de-France','Diag Hunter, spécialiste du repérage amiante avant travaux et démolition en Île-de-France. Rénovation, réhabilitation, curage et démolition partielle. Devis sans compte, plomb et termites.',`
+page('/','Repérage amiante avant travaux et démolition en Île-de-France','Diag Hunter, spécialiste du repérage amiante avant travaux et démolition en Île-de-France. Rénovation, réhabilitation, curage et démolition partielle. Contrôle visuel après désamiantage, plomb et termites.',`
 <section class="hero"><div class="wrap hero-grid">
   <div class="hero-copy"><p class="eyebrow"><span class="dot"></span> Diagnostic immobilier en Île-de-France</p><h1>Repérage amiante<br>avant <em>travaux</em><br>et démolition</h1>
   <p>Décrivez votre chantier et transmettez vos plans à Sylvain Poully. Une visite préalable peut être organisée pour préciser le périmètre du devis.</p>
@@ -31,20 +31,43 @@ page('/','Repérage amiante avant travaux et démolition en Île-de-France','Dia
 <section class="visit"><div class="wrap split"><div>${heading('Visite préalable','Un chantier complexe ? Rencontrons-nous sur place.','Un site occupé, plusieurs bâtiments ou des accès difficiles peuvent nécessiter une visite avant de chiffrer la mission.')}</div>${button('Demander une visite','/devis?visite=oui')}</div></section>
 <section class="wrap section" id="secteurs">${heading('Île-de-France','Secteurs d’intervention','Basé à Fontenay-aux-Roses, j’interviens dans les huit départements franciliens.')}<div class="areas">${areaCards}</div></section>
 <section class="reference"><div class="wrap section" id="references">${heading('Parcours professionnel','Références de missions passées','Organisations pour lesquelles Sylvain Poully a travaillé au cours de son parcours professionnel.')}<div class="reference-grid">${refCards}</div></div></section>
-<section class="wrap section faq" id="questions">${heading('Préparer votre chantier','Questions fréquentes sur le repérage amiante','Périmètre, documents et accès au site avant la demande de devis.')}<div>${faq(questions.length)}${source}</div></section>
+<section class="wrap section faq" id="questions">${heading('Préparer votre chantier','Questions fréquentes sur le repérage amiante','Périmètre, documents et accès au site avant la demande de devis.')}<div>${renderFaq(questions)}${source}<h3>Après le désamiantage</h3>${renderFaq(visualControl.questions.slice(0, 3))}<p class="method-link"><a href="/${visualControl.slug}">Toutes les questions sur le contrôle visuel ↗</a></p></div></section>
 <section class="closing"><div class="wrap split"><h2>Parlons de votre chantier.</h2>${button('Demander un devis')}</div></section>`)
 
 for (const [slug, name, summary, practical] of services) {
+  if (slug === visualControl.slug) continue
   page('/' + slug, name + ' en Île-de-France', summary,`
   ${intro('Prestations',name + ' en Île-de-France',summary)}
   <section class="wrap section body-copy"><h2>Préparer votre demande</h2><p>${practical}</p><p>Joignez les documents utiles et indiquez les contraintes du site. Une visite préalable peut être organisée pour préciser la mission.</p><div class="actions">${button('Demander un devis', quote(name))}${button('Demander une visite',quote(name) + '&amp;visite=oui',true)}</div><p class="method-link"><a href="/methodes-intervention#${slug}">Voir la méthode d’intervention pour cette prestation ↗</a></p></section>
-  ${slug.startsWith('amiante') ? `<section class="wrap section faq">${heading('Repérage amiante','Questions fréquentes')}<div>${faq(questions.length)}${source}</div></section>` : ''}
+  ${slug.startsWith('amiante') ? `<section class="wrap section faq">${heading('Repérage amiante','Questions fréquentes')}<div>${renderFaq(questions)}${source}</div></section>` : ''}
   <section class="reference"><div class="wrap section">${heading('Île-de-France','Secteurs d’intervention')}<div class="areas">${areaCards}</div></div></section>`)
 }
 
+const visualQuote = quote(visualControl.name)
+const visualSources = visualControl.sources.map(([label, url]) => `<li><a href="${url}">${label} ↗</a></li>`).join('')
+page('/' + visualControl.slug, 'Contrôle visuel après désamiantage à Paris et en Île-de-France', visualControl.description, `
+  ${intro('Examen visuel des surfaces traitées', visualControl.name + ' en Île-de-France', visualControl.description)}
+  <section class="wrap section body-copy">
+    <h2>Programmer l’examen avant la restitution des locaux</h2>
+    <p>Pour un chantier de rénovation, de réhabilitation ou de curage, prévoyez les créneaux d’examen avec l’entreprise de désamiantage et le maître d’ouvrage. Le contrôle porte sur les surfaces traitées et accessibles du périmètre prévu.</p>
+    <div class="actions">${button('Demander un devis de contrôle visuel', visualQuote)}${button('Voir la méthode d’intervention', '/methodes-intervention#' + visualControl.slug, true)}</div>
+    <h2>Examen visuel en deux étapes avec confinement</h2>
+    <ol>
+      <li><strong>Avant la dépose du confinement.</strong> Une fois les travaux et le nettoyage réalisés, l’opérateur examine les surfaces traitées accessibles et documente les écarts visibles.</li>
+      <li><strong>Après la dépose du confinement.</strong> L’examen tient compte de l’état des surfaces et des parties rendues accessibles par la dépose, dans les limites du périmètre de la mission.</li>
+    </ol>
+    <h2>Compte rendu et éventuelles reprises</h2>
+    <p>Le compte rendu précise l’étape réalisée, les zones contrôlées, les surfaces restées inaccessibles et la conclusion. En cas d’écart, il permet de localiser les reprises à prévoir. Les mesures d’empoussièrement et la décision de restitution suivent le cadre applicable au chantier.</p>
+    <h2>Pièces utiles pour le devis</h2><p>${visualControl.documents}</p>
+    <h2>Références réglementaires et méthodologiques</h2><ul>${visualSources}</ul>
+  </section>
+  <section class="reference"><div class="wrap section faq">${heading('Après désamiantage', 'Questions fréquentes sur le contrôle visuel')}<div>${renderFaq(visualControl.questions)}</div></div></section>
+  <section class="wrap section">${heading('Île-de-France', 'Contrôle visuel à Paris et dans les huit départements franciliens')}<div class="areas">${areaCards}</div></section>
+  <section class="closing"><div class="wrap split"><h2>Planifions votre contrôle visuel.</h2>${button('Demander un devis', visualQuote)}</div></section>`)
+
 for (const [code,name,slug,context] of departments) {
   page('/ile-de-france/' + slug,'Repérage amiante avant travaux et démolition | ' + name + ' (' + code + ')',
-    'Amiante avant travaux et démolition, plomb et termites dans le département ' + name + '. Demandez un devis et transmettez les plans de votre chantier.',`
+    'Amiante avant travaux et démolition, contrôle visuel après désamiantage, plomb et termites dans le département ' + name + '. Demandez un devis et transmettez les plans de votre chantier.',`
     ${intro('Île-de-France · ' + code,'Repérage amiante avant travaux et démolition — ' + name,context + '. Diag Hunter étudie votre demande à partir du programme de travaux et des accès au bâtiment.')}
     <section class="wrap section body-copy"><h2>Décrivez votre chantier dans le ${code}</h2><p>Renseignez la commune, le type de bâtiment, les locaux touchés et la date prévue de démarrage. Ajoutez vos plans ou votre CCTP si vous les avez.</p>${button('Demander un devis')}</section>
     <section class="reference"><div class="wrap section">${heading('Prestations','Diagnostics proposés')}<div class="services">${serviceCards}</div></div></section>`)
@@ -126,8 +149,12 @@ page('/404','Page introuvable','Retrouvez les prestations Diag Hunter.', intro('
 function layout(path, {title,description,body,index}) {
   const canonical = domain + path
   const fullTitle = title + ' | Diag Hunter'
-  const schema = JSON.stringify({'@context':'https://schema.org','@type':'ProfessionalService',name:'Diag Hunter',url:domain,image:domain+'/plateau-bureaux-cure.webp',areaServed:departments.map(([,name])=>({'@type':'AdministrativeArea',name}))})
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}/plateau-bureaux-cure.webp"><link rel="stylesheet" href="/style.css">${path === '/' ? '<script type="application/ld+json">' + schema + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}${path === '/methodes-intervention' ? '<script defer src="/methodes.js"></script>' : ''}</head>
+  const areaServed = departments.map(([,name]) => ({'@type':'AdministrativeArea',name}))
+  const provider = {'@context':'https://schema.org','@type':'ProfessionalService',name:'Diag Hunter',url:domain,image:domain+'/plateau-bureaux-cure.webp',areaServed}
+  const schema = path === '/' ? provider : path === '/' + visualControl.slug
+    ? {'@context':'https://schema.org','@type':'Service',name:visualControl.name,description,url:canonical,provider:{'@type':'ProfessionalService',name:provider.name,url:domain},areaServed}
+    : null
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}/plateau-bureaux-cure.webp"><link rel="stylesheet" href="/style.css">${schema ? '<script type="application/ld+json">' + JSON.stringify(schema) + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}${path === '/methodes-intervention' ? '<script defer src="/methodes.js"></script>' : ''}</head>
   <body><a class="skip" href="#contenu">Aller au contenu</a><header><div class="wrap header-inner"><a class="brand" href="/">${logo}<span>DIAGNOSTIC IMMOBILIER</span></a><nav aria-label="Navigation principale"><a href="/#prestations">Prestations</a><a href="/#secteurs">Secteurs</a><a href="/#references">Références</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/#questions">FAQ</a></nav>${button('Demander un devis')}</div></header>
   <main id="contenu">${body}</main><footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Sylvain Poully · Fontenay-aux-Roses</p></div><div><h2>Diag Hunter</h2><a href="/#prestations">Prestations</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
 }

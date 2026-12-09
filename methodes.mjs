@@ -1,3 +1,5 @@
+import { visualControl } from './content.mjs'
+
 export const steps = [
   ['Étude du dossier', 'Nous examinons le programme de travaux, les plans, les rapports disponibles et les contraintes du bâtiment. Les informations manquantes sont précisées avec vous.'],
   ['Préparation de la visite', 'Nous convenons des accès, des horaires et des conditions d’intervention, notamment en site occupé. Une visite préalable peut aider à définir le périmètre et à établir le devis.'],
@@ -23,6 +25,15 @@ export const methods = [
     method: 'La visite tient compte des accès, de l’état du bâtiment et des ouvrages masqués. Les investigations et les éventuels prélèvements sont définis selon le périmètre de la mission et les conditions d’intervention.',
     report: 'La restitution indique les matériaux repérés, leur localisation, les résultats disponibles et les parties qui nécessitent un accès ou une investigation complémentaire.',
     source: ['Légifrance · Repérage avant démolition', 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000024140871']
+  },
+  {
+    id: visualControl.slug,
+    title: visualControl.name,
+    context: 'Examen visuel des surfaces traitées après retrait ou confinement de matériaux contenant de l’amiante.',
+    scope: 'Le repérage initial, les plans et le dossier de travaux permettent d’identifier les surfaces traitées, les limites de la zone et l’étape à examiner.',
+    method: 'Après le traitement et le nettoyage, l’examen porte sur les surfaces accessibles. L’opérateur recherche les résidus visibles et relève les écarts. En présence d’un confinement, les étapes se coordonnent avec sa dépose.',
+    report: 'Le compte rendu indique l’étape, les zones vues, les observations, les écarts localisés et la conclusion. Les résultats d’empoussièrement dans l’air relèvent d’un contrôle distinct.',
+    source: visualControl.sources[1]
   },
   {
     id: 'plomb',

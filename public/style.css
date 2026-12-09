@@ -161,3 +161,6 @@ small { display: block; color: var(--muted); font-weight: 400; }
   .method-overview, .method-cards { grid-template-columns: 1fr; }
   .method-nav { border-top: 0; padding-top: 0; }
 }
+@media (min-width: 1120px) {
+  .services { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
