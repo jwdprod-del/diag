@@ -148,6 +148,11 @@
       "source": "/chantiers/renovation-toiture.webp",
       "destination": "/chantiers/refection-toiture-batiment-brique.webp",
       "permanent": true
+    },
+    {
+      "source": "/chantier.webp",
+      "destination": "/chantier-curage-plateau-bureaux-beton.webp",
+      "permanent": true
     }
   ]
 }
