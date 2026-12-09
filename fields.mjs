@@ -19,5 +19,3 @@ export const fields = [
   ['documents','Documents existants',350,false,'text'],
   ['visite','Visite préalable souhaitée',3,false,'checkbox'],
 ]
-export const maxBytes = 4_000_000
-export const maxFiles = 5
