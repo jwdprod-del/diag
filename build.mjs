@@ -2,6 +2,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { fields } from './fields.mjs'
 import { departments, services, questions, references, visualControl } from './content.mjs'
 import { methods, steps } from './methodes.mjs'
+import { gallery, listCExamples } from './galerie.mjs'
 
 const domain = 'https://diaghunter.fr'
 const contact = 'contact@diaghunter.fr'
@@ -39,6 +40,7 @@ for (const [slug, name, summary, practical] of services) {
   page('/' + slug, name + ' en Île-de-France', summary,`
   ${intro('Prestations',name + ' en Île-de-France',summary)}
   <section class="wrap section body-copy"><h2>Préparer votre demande</h2><p>${practical}</p><p>Joignez les documents utiles et indiquez les contraintes du site. Une visite préalable peut être organisée pour préciser la mission.</p><div class="actions">${button('Demander un devis', quote(name))}${button('Demander une visite',quote(name) + '&amp;visite=oui',true)}</div><p class="method-link"><a href="/methodes-intervention#${slug}">Voir la méthode d’intervention pour cette prestation ↗</a></p></section>
+  ${slug === 'amiante-avant-demolition' ? '<section class="wrap section body-copy related"><h2>Matériaux et ouvrages à repérer avant démolition</h2><p><a href="/amiante-liste-c">Consulter les exemples de la liste C de l’amiante ↗</a></p><p><a href="/photos-de-chantier">Voir les scènes de chantier en images ↗</a></p></section>' : ''}
   ${slug.startsWith('amiante') ? `<section class="wrap section faq">${heading('Repérage amiante','Questions fréquentes')}<div>${renderFaq(questions)}${source}</div></section>` : ''}
   <section class="reference"><div class="wrap section">${heading('Île-de-France','Secteurs d’intervention')}<div class="areas">${areaCards}</div></div></section>`)
 }
@@ -59,7 +61,7 @@ page('/' + visualControl.slug, 'Contrôle visuel après désamiantage à Paris e
     <h2>Compte rendu et éventuelles reprises</h2>
     <p>Le compte rendu précise l’étape réalisée, les zones contrôlées, les surfaces restées inaccessibles et la conclusion. En cas d’écart, il permet de localiser les reprises à prévoir. Les mesures d’empoussièrement et la décision de restitution suivent le cadre applicable au chantier.</p>
     <h2>Pièces utiles pour le devis</h2><p>${visualControl.documents}</p>
-    <h2>Références réglementaires et méthodologiques</h2><ul>${visualSources}</ul>
+    <h2>Références réglementaires et méthodologiques</h2><ul>${visualSources}</ul><p class="method-link"><a href="/photos-de-chantier">Voir les scènes de désamiantage en images ↗</a></p>
   </section>
   <section class="reference"><div class="wrap section faq">${heading('Après désamiantage', 'Questions fréquentes sur le contrôle visuel')}<div>${renderFaq(visualControl.questions)}</div></div></section>
   <section class="wrap section">${heading('Île-de-France', 'Contrôle visuel à Paris et dans les huit départements franciliens')}<div class="areas">${areaCards}</div></section>
@@ -140,23 +142,63 @@ page('/methodes-intervention','Méthodes d’intervention en diagnostic immobili
     </div>
     <h2 id="fiches">Les fiches par diagnostic</h2>
     <nav class="method-nav" aria-label="Fiches par diagnostic">${methodNav}</nav>
-    <div class="method-cards">${methodCards}</div>
+    <div class="method-cards">${methodCards}</div><p class="method-link"><a href="/photos-de-chantier">Voir des exemples de chantiers en images ↗</a></p>
     <div class="method-quote"><h2>Préparer votre demande</h2><p>Joignez, si vous les avez, vos plans, CCTP, programme de travaux, anciens rapports et photos. Précisez les accès et les dates souhaitées pour le chantier.</p>${button('Demander un devis')}</div>
   </section>`)
+
+const galleryCards = gallery.map(([id, category, title, caption, alt], index) => `
+  <figure class="gallery-card">
+    <img src="/chantiers/${id}.webp" width="1200" height="800" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" alt="${escape(alt)}" data-protected-image draggable="false">
+    <figcaption><p class="eyebrow">${category}</p><h2>${title}</h2><p>${caption}</p><button class="gallery-expand" type="button" aria-label="Agrandir : ${title}" hidden>Agrandir l’image ↗</button></figcaption>
+  </figure>`).join('')
+
+page('/photos-de-chantier','Photos de chantier : désamiantage, rénovation et déconstruction',
+  'Dix scènes illustrées de désamiantage, curage, rénovation, réhabilitation, construction et déconstruction pour comprendre les contextes du diagnostic immobilier.',`
+  ${intro('Galerie de chantier','Chantiers en images','Du local technique au gros œuvre, dix scènes montrent les configurations que l’on peut rencontrer lors de travaux sur un bâtiment.')}
+  <section class="wrap section gallery-page">
+    <p class="gallery-note">Les visuels sont des illustrations générées de situations de chantier. Les <a href="/#references">références professionnelles</a> sont présentées sur l’accueil.</p>
+    <div class="gallery-grid">${galleryCards}</div>
+    <p class="method-link"><a href="/methodes-intervention">Découvrir les méthodes d’intervention ↗</a> · <a href="/amiante-liste-c">Comprendre la liste C de l’amiante ↗</a></p>
+  </section>
+  <dialog class="gallery-dialog" aria-label="Image de chantier agrandie"><button type="button" class="button">Fermer</button><img alt="" data-protected-image draggable="false"><p></p></dialog>`)
+
+const listCRows = listCExamples.map(([site, component, context]) => `<tr><th scope="row">${site}</th><td>${component}</td><td>${context}</td></tr>`).join('')
+const listCQuestions = [
+  ['Que couvre la liste C de l’amiante ?','L’annexe 13-9 du Code de la santé publique décrit les composants à examiner pour le repérage avant démolition. Elle couvre notamment des couches de revêtements, des ouvrages masqués, les ascenseurs et certains équipements.'],
+  ['Les listes A, B et C contiennent-elles les mêmes matériaux ?','Leurs périmètres se recoupent. La liste C cite certains composants ou emplacements que les listes A et B ne détaillent pas sous les mêmes rubriques. Par exemple, la liste C précise les colles de carrelage mural et les revêtements bitumineux des fondations.'],
+  ['Peut-on reconnaître un matériau amianté sur une photo ?','Une photo peut aider à décrire ou localiser un composant. Elle ne permet pas d’établir qu’il contient de l’amiante. La conclusion repose sur le repérage et, lorsque nécessaire, sur une analyse en laboratoire.'],
+  ['Un DTA suffit-il pour préparer une démolition ?','Le DTA fait partie des documents utiles. Le repérage avant démolition est défini en fonction du périmètre de l’opération et peut couvrir des composants et couches supplémentaires.']
+]
+page('/amiante-liste-c','Liste C amiante : exemples de matériaux et repérage avant démolition',
+  'Comprendre la liste C de l’amiante et ses exemples : colles de carrelage, fondations, étanchéité, joints, ascenseurs et équipements industriels.',`
+  ${intro('Repérage avant démolition','Liste C de l’amiante','La liste C est le programme réglementaire de repérage de l’amiante avant démolition dans les immeubles bâtis. Elle décrit des composants à examiner et les parties à vérifier ou à sonder.')}
+  <section class="wrap section body-copy">
+    <h2>Exemples de composants cités dans la liste C</h2>
+    <p>Les exemples ci-dessous montrent des composants ou des emplacements détaillés par la liste C. Certaines familles de matériaux se retrouvent aussi dans les listes A ou B. La présence d’amiante s’établit au cas par cas.</p>
+    <div class="list-c-table" tabindex="0" role="region" aria-label="Exemples de la liste C"><table><caption>Exemples tirés de l’annexe 13-9 du Code de la santé publique</caption><thead><tr><th scope="col">Ouvrage</th><th scope="col">Composants à examiner</th><th scope="col">Contexte de repérage</th></tr></thead><tbody>${listCRows}</tbody></table></div>
+    <p class="small"><a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000024141044">Légifrance · Annexe 13-9 ↗</a> · <a href="https://www.inrs.fr/risques/amiante/faq-amiante.html">INRS · Questions fréquentes sur l’amiante ↗</a></p>
+  </section>
+  <section class="wrap section faq">${heading('Avant démolition','Questions sur la liste C')}<div>${renderFaq(listCQuestions)}</div></section>
+  <section class="closing"><div class="wrap split"><h2>Vous préparez une démolition ?</h2>${button('Demander un devis', quote('Amiante avant démolition'))}</div></section>`)
 
 page('/404','Page introuvable','Retrouvez les prestations Diag Hunter.', intro('Erreur 404','Page introuvable','Retrouvez les diagnostics ou accédez directement à la demande de devis.') + '<div class="wrap section">' + button('Demander un devis') + '</div>',false)
 
 function layout(path, {title,description,body,index}) {
   const canonical = domain + path
   const fullTitle = title + ' | Diag Hunter'
+  const imagePath = path === '/photos-de-chantier' ? '/chantiers/desamiantage-zone.webp' : '/plateau-bureaux-cure.webp'
   const areaServed = departments.map(([,name]) => ({'@type':'AdministrativeArea',name}))
   const provider = {'@context':'https://schema.org','@type':'ProfessionalService',name:'Diag Hunter',url:domain,image:domain+'/plateau-bureaux-cure.webp',areaServed}
-  const schema = path === '/' ? provider : path === '/' + visualControl.slug
+  const gallerySchema = {
+    '@context':'https://schema.org','@type':'ImageGallery',name:title,description,url:canonical,
+    image:gallery.map(([id,,,caption]) => ({'@type':'ImageObject',contentUrl:domain+'/chantiers/'+id+'.webp',caption}))
+  }
+  const schema = path === '/' ? provider : path === '/photos-de-chantier' ? gallerySchema : path === '/' + visualControl.slug
     ? {'@context':'https://schema.org','@type':'Service',name:visualControl.name,description,url:canonical,provider:{'@type':'ProfessionalService',name:provider.name,url:domain},areaServed}
     : null
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}/plateau-bureaux-cure.webp"><link rel="stylesheet" href="/style.css">${schema ? '<script type="application/ld+json">' + JSON.stringify(schema) + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}${path === '/methodes-intervention' ? '<script defer src="/methodes.js"></script>' : ''}</head>
-  <body><a class="skip" href="#contenu">Aller au contenu</a><header><div class="wrap header-inner"><a class="brand" href="/">${logo}<span>DIAGNOSTIC IMMOBILIER</span></a><nav aria-label="Navigation principale"><a href="/#prestations">Prestations</a><a href="/#secteurs">Secteurs</a><a href="/#references">Références</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/#questions">FAQ</a></nav>${button('Demander un devis')}</div></header>
-  <main id="contenu">${body}</main><footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Sylvain Poully · Fontenay-aux-Roses</p></div><div><h2>Diag Hunter</h2><a href="/#prestations">Prestations</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}${imagePath}"><link rel="stylesheet" href="/style.css">${schema ? '<script type="application/ld+json">' + JSON.stringify(schema) + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}${['/methodes-intervention','/photos-de-chantier'].includes(path) ? '<script defer src="/methodes.js"></script>' : ''}${path === '/photos-de-chantier' ? '<script defer src="/galerie.js"></script>' : ''}</head>
+  <body><a class="skip" href="#contenu">Aller au contenu</a><header><div class="wrap header-inner"><a class="brand" href="/">${logo}<span>DIAGNOSTIC IMMOBILIER</span></a><nav aria-label="Navigation principale"><a href="/#prestations">Prestations</a><a href="/#secteurs">Secteurs</a><a href="/photos-de-chantier">Chantiers</a><a href="/#references">Références</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/#questions">FAQ</a></nav>${button('Demander un devis')}</div></header>
+  <main id="contenu">${body}</main><footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Sylvain Poully · Fontenay-aux-Roses</p></div><div><h2>Diag Hunter</h2><a href="/#prestations">Prestations</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/photos-de-chantier">Photos de chantier</a><a href="/amiante-liste-c">Amiante · Liste C</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
 }
 await rm('dist',{recursive:true,force:true})
 await cp('public','dist',{recursive:true})
