@@ -184,3 +184,39 @@ small { display: block; color: var(--muted); font-weight: 400; }
 .list-c-table th, .list-c-table td { border: 1px solid var(--line); padding: 11px; text-align: left; vertical-align: top; }
 .list-c-table thead { background: #efede8; }
 .related { padding-top: 0; }
+
+.mobile-menu { display: none; }
+.orientation { max-width: 860px; }
+.orientation-topics { margin-block: 14px 28px; }
+.orientation .method-cards { margin-top: 16px; }
+.orientation .method-card p { margin-block: 10px; }
+#orientation-form:not([hidden]) { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+#orientation-form label { flex: 1 1 240px; }
+#orientation-thread p { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-wrap: anywhere; }
+#orientation-thread strong { display: block; }
+#copy-quote { margin-top: 8px; }
+#copy-status { margin-top: 5px; }
+@media (max-width: 950px) {
+  .header-inner { min-height: auto; padding-block: 10px; gap: 8px; flex-wrap: nowrap; position: relative; }
+  .header-inner .desktop-nav { display: none; }
+  .mobile-menu { display: block; margin-left: auto; }
+  .mobile-menu > summary { min-height: 44px; padding: 8px; display: flex; align-items: center; gap: 7px; }
+  .mobile-menu > summary::before { content: '☰'; }
+  .mobile-menu > nav { position: absolute; z-index: 4; left: 0; right: 0; top: 100%; display: grid; gap: 0; padding: 4px 8px; background: white; border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 7px 14px #19151018; }
+  .mobile-menu:not([open]) > nav { display: none; }
+  .mobile-menu a { font-size: .95rem; display: flex; min-height: 44px; align-items: center; padding-inline: 8px; }
+  .header-inner > .button { min-height: 44px; }
+  input, select, textarea { font-size: 1rem; }
+}
+@media (max-width: 430px) {
+  .header-inner .brand img { max-width: 108px; }
+  .header-inner .brand span { font-size: .49rem; }
+  .header-inner > .button { padding-inline: 7px; }
+  .header-inner > .button span { display: none; }
+  .hero h1 { font-size: clamp(2.35rem, 11vw, 3.2rem); }
+  .gallery-dialog { width: 94vw; }
+}
+@media (max-width: 430px) {
+  .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .areas a { gap: 5px; padding: 8px; overflow-wrap: anywhere; }
+}

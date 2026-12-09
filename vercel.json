@@ -1,1 +1,153 @@
-{"framework":null,"buildCommand":"npm run build","outputDirectory":"dist","cleanUrls":true,"headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"X-Frame-Options","value":"DENY"},{"key":"Content-Security-Policy","value":"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}]}]}
+{
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; script-src 'self'; connect-src 'none'; frame-src 'none'; worker-src 'none'"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        }
+      ]
+    },
+    {
+      "source": "/404",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/icone.png",
+      "destination": "/icone-diag-hunter.png",
+      "permanent": true
+    },
+    {
+      "source": "/logo.webp",
+      "destination": "/logo-diag-hunter-diagnostic-immobilier.webp",
+      "permanent": true
+    },
+    {
+      "source": "/demolition-partielle.webp",
+      "destination": "/chantier-demolition-partielle-pelleteuse.webp",
+      "permanent": true
+    },
+    {
+      "source": "/plateau-bureaux-cure.webp",
+      "destination": "/chantier-curage-plateau-bureaux-beton.webp",
+      "permanent": true
+    },
+    {
+      "source": "/references/bouygues.webp",
+      "destination": "/references/logo-bouygues-construction.webp",
+      "permanent": true
+    },
+    {
+      "source": "/references/cdc.webp",
+      "destination": "/references/logo-cdc-habitat.webp",
+      "permanent": true
+    },
+    {
+      "source": "/references/dga.webp",
+      "destination": "/references/logo-direction-generale-armement.webp",
+      "permanent": true
+    },
+    {
+      "source": "/references/legendre.webp",
+      "destination": "/references/logo-groupe-legendre.webp",
+      "permanent": true
+    },
+    {
+      "source": "/references/ratp.webp",
+      "destination": "/references/logo-groupe-ratp.webp",
+      "permanent": true
+    },
+    {
+      "source": "/references/sncf.webp",
+      "destination": "/references/logo-sncf.webp",
+      "permanent": true
+    },
+    {
+      "source": "/references/vinci.webp",
+      "destination": "/references/logo-vinci-construction.webp",
+      "permanent": true
+    },
+    {
+      "source": "/chantiers/construction-gros-oeuvre.webp",
+      "destination": "/chantiers/construction-immeuble-gros-oeuvre.webp",
+      "permanent": true
+    },
+    {
+      "source": "/chantiers/curage-commerce.webp",
+      "destination": "/chantiers/curage-local-commercial.webp",
+      "permanent": true
+    },
+    {
+      "source": "/chantiers/deconstruction-industrielle.webp",
+      "destination": "/chantiers/deconstruction-partielle-atelier-industriel.webp",
+      "permanent": true
+    },
+    {
+      "source": "/chantiers/desamiantage-fin.webp",
+      "destination": "/chantiers/local-technique-apres-desamiantage.webp",
+      "permanent": true
+    },
+    {
+      "source": "/chantiers/desamiantage-zone.webp",
+      "destination": "/chantiers/couloir-zone-confinee-desamiantage.webp",
+      "permanent": true
+    },
+    {
+      "source": "/chantiers/rehabilitation-ecole.webp",
+      "destination": "/chantiers/rehabilitation-salle-classe-ecole.webp",
+      "permanent": true
+    },
+    {
+      "source": "/chantiers/rehabilitation-parking.webp",
+      "destination": "/chantiers/rehabilitation-parking-souterrain.webp",
+      "permanent": true
+    },
+    {
+      "source": "/chantiers/renovation-copro.webp",
+      "destination": "/chantiers/renovation-escalier-copropriete.webp",
+      "permanent": true
+    },
+    {
+      "source": "/chantiers/renovation-logement.webp",
+      "destination": "/chantiers/renovation-appartement-ancien.webp",
+      "permanent": true
+    },
+    {
+      "source": "/chantiers/renovation-toiture.webp",
+      "destination": "/chantiers/refection-toiture-batiment-brique.webp",
+      "permanent": true
+    }
+  ]
+}

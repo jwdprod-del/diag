@@ -3,6 +3,7 @@ import { fields } from './fields.mjs'
 import { departments, services, questions, references, visualControl } from './content.mjs'
 import { methods, steps } from './methodes.mjs'
 import { gallery, listCExamples } from './galerie.mjs'
+import { topics } from './assistant.mjs'
 
 const domain = 'https://diaghunter.fr'
 const contact = 'contact@diaghunter.fr'
@@ -12,7 +13,7 @@ const button = (text, href = '/devis', secondary = false) => '<a class="button' 
 const heading = (tag, title, intro) => '<div class="section-head"><p class="eyebrow">' + tag + '</p><h2>' + title + '</h2>' + (intro ? '<p>' + intro + '</p>' : '') + '</div>'
 const renderFaq = entries => entries.map(([q,a]) => '<details><summary>' + q + '</summary><p>' + a + '</p></details>').join('')
 const source = '<p class="small"><a href="https://www.inrs.fr/publications/juridique/focus-juridiques/focus-juridique-reperage-amiante-avant-travaux.html">Consulter les règles du repérage avant travaux sur l’INRS ↗</a></p>'
-const logo = '<img src="/logo.webp" width="132" height="36" alt="Diag Hunter">'
+const logo = '<img src="/logo-diag-hunter-diagnostic-immobilier.webp" width="132" height="36" alt="Diag Hunter">'
 const pages = new Map()
 const page = (path,title,description,body,index = true) => pages.set(path,{title,description,body,index})
 const intro = (eyebrow,title,description) => '<section class="page-intro"><div class="wrap"><a class="back" href="/">← Accueil</a><p class="eyebrow">' + eyebrow + '</p><h1>' + title + '</h1><p>' + description + '</p></div></section>'
@@ -25,10 +26,10 @@ page('/','Repérage amiante avant travaux et démolition en Île-de-France','Dia
   <div class="hero-copy"><p class="eyebrow"><span class="dot"></span> Diagnostic immobilier en Île-de-France</p><h1>Repérage amiante<br>avant <em>travaux</em><br>et démolition</h1>
   <p>Décrivez votre chantier et transmettez vos plans à Sylvain Poully. Une visite préalable peut être organisée pour préciser le périmètre du devis.</p>
   <div class="actions">${button('Demander un devis')}</div></div>
-  <figure><img src="/plateau-bureaux-cure.webp" width="1200" height="800" fetchpriority="high" alt="Plateau de bureaux entièrement curé, avec les poteaux et les dalles en béton apparents"><figcaption>Interventions à Paris et dans les 8 départements franciliens</figcaption></figure>
+  <figure><img src="/chantier-curage-plateau-bureaux-beton.webp" srcset="/chantier-curage-plateau-bureaux-beton-640.webp 640w, /chantier-curage-plateau-bureaux-beton.webp 1200w" sizes="(max-width: 710px) calc(100vw - 32px), (max-width: 1260px) 50vw, 600px" width="1200" height="800" fetchpriority="high" alt="Plateau de bureaux entièrement curé, avec les poteaux et les dalles en béton apparents"><figcaption>Interventions à Paris et dans les 8 départements franciliens</figcaption></figure>
 </div></section>
 <div class="quick"><div class="wrap"><span><b>✓</b> Demande sans compte</span><span><b>✓</b> Plans, CCTP et programme de travaux</span><span><b>✓</b> Visite préalable sur demande</span></div></div>
-<section class="wrap section" id="prestations">${heading('Prestations','Quel diagnostic pour votre chantier ?','Pour vos travaux de rénovation, travaux de réhabilitation, travaux de curage ou travaux de démolition partielle. Prestations pour les particuliers et les professionnels du bâtiment.')}<div class="services">${serviceCards}</div><p class="method-link"><a href="/methodes-intervention">Comment se déroule un diagnostic ? ↗</a></p></section>
+<section class="wrap section" id="prestations">${heading('Prestations','Quel diagnostic pour votre chantier ?','Pour vos travaux de rénovation, travaux de réhabilitation, travaux de curage ou travaux de démolition partielle. Prestations pour les particuliers et les professionnels du bâtiment.')}<div class="services">${serviceCards}</div><div class="actions method-link"><a href="/methodes-intervention">Comment se déroule un diagnostic ? ↗</a><a href="/assistant-diagnostic">Quel diagnostic pour mon projet ? ↗</a></div></section>
 <section class="visit"><div class="wrap split"><div>${heading('Visite préalable','Un chantier complexe ? Rencontrons-nous sur place.','Un site occupé, plusieurs bâtiments ou des accès difficiles peuvent nécessiter une visite avant de chiffrer la mission.')}</div>${button('Demander une visite','/devis?visite=oui')}</div></section>
 <section class="wrap section" id="secteurs">${heading('Île-de-France','Secteurs d’intervention','Basé à Fontenay-aux-Roses, j’interviens dans les huit départements franciliens.')}<div class="areas">${areaCards}</div></section>
 <section class="reference"><div class="wrap section" id="references">${heading('Parcours professionnel','Références de missions passées','Organisations pour lesquelles Sylvain Poully a travaillé au cours de son parcours professionnel.')}<div class="reference-grid">${refCards}</div></div></section>
@@ -107,7 +108,7 @@ ${intro('Devis sans compte','Parlons de votre chantier','Décrivez votre mission
   <button class="button" type="submit" disabled>Ouvrir ma messagerie <span aria-hidden="true">↗</span></button>
   <noscript><p>Activez JavaScript pour préparer votre demande de devis.</p></noscript>
   <p id="status" role="status" aria-live="polite"></p>
-  <div id="mail-copy" hidden><label>Texte à copier dans votre e-mail<textarea id="mail-text" rows="8" readonly></textarea></label></div>
+  <div id="mail-copy" hidden><label>Texte à copier dans votre e-mail<textarea id="mail-text" rows="8" readonly></textarea></label><button class="button secondary" type="button" id="copy-quote">Copier le texte</button><p class="small" id="copy-status" role="status"></p></div>
 </form></section>`)
 
 page('/confidentialite','Politique de confidentialité et RGPD','Gestion des données du formulaire de devis Diag Hunter et exercice de vos droits.',`
@@ -138,7 +139,7 @@ page('/methodes-intervention','Méthodes d’intervention en diagnostic immobili
   <section class="wrap section method-page" aria-labelledby="deroulement">
     <div class="method-overview">
       <div><h2 id="deroulement">Du dossier au rapport</h2><ol class="method-steps">${steps.map(([title,text]) => `<li><strong>${title}</strong><p>${text}</p></li>`).join('')}</ol></div>
-      <figure><img data-protected-image draggable="false" loading="lazy" src="/demolition-partielle.webp" width="1200" height="800" alt="Pelleteuse devant une partie de bâtiment en cours de démolition"><figcaption>Illustration d’un chantier de démolition partielle</figcaption></figure>
+      <figure><img data-protected-image draggable="false" loading="lazy" src="/chantier-demolition-partielle-pelleteuse.webp" width="1200" height="800" alt="Pelleteuse devant une partie de bâtiment en cours de démolition"><figcaption>Illustration d’un chantier de démolition partielle</figcaption></figure>
     </div>
     <h2 id="fiches">Les fiches par diagnostic</h2>
     <nav class="method-nav" aria-label="Fiches par diagnostic">${methodNav}</nav>
@@ -181,24 +182,54 @@ page('/amiante-liste-c','Liste C amiante : exemples de matériaux et repérage a
   <section class="wrap section faq">${heading('Avant démolition','Questions sur la liste C')}<div>${renderFaq(listCQuestions)}</div></section>
   <section class="closing"><div class="wrap split"><h2>Vous préparez une démolition ?</h2>${button('Demander un devis', quote('Amiante avant démolition'))}</div></section>`)
 
+const topicButtons = topics.map(([id,label]) => `<button class="button secondary" type="button" data-topic-button="orientation-${id}" hidden>${label}</button>`).join('')
+const topicCards = topics.map(([id,label,keywords,answer,url]) => `<article class="method-card" id="orientation-${id}" data-orientation-topic="${escape(keywords)}"><h3>${label}</h3><p>${answer}</p><a href="${url}">Voir la page ${label.toLowerCase()} ↗</a></article>`).join('')
+page('/assistant-diagnostic','Quel diagnostic immobilier pour votre chantier ?',
+  'Trouvez la prestation Diag Hunter adaptée à votre chantier et les pièces à fournir pour votre devis en Île-de-France.',`
+  ${intro('Diag Hunter','Quel diagnostic pour votre chantier ?','Posez une question courte pour vous orienter vers une prestation ou savoir quoi préparer pour votre devis.')}
+  <section class="wrap section orientation" aria-label="Assistant d’orientation">
+    <p>Les réponses de cette page sont préparées par Diag Hunter. Votre question reste dans votre navigateur.</p>
+    <div id="orientation-thread" role="log" aria-label="Conversation" aria-live="polite"></div>
+    <form id="orientation-form" method="post" hidden><label>Votre question<input name="question" type="text" maxlength="240" required placeholder="Ex. Quel contrôle après désamiantage ?"></label><button class="button" type="submit">Poser la question</button></form>
+    <div class="actions orientation-topics">${topicButtons}</div>
+    <h2>Questions par sujet</h2><div class="method-cards">${topicCards}</div>
+    <p class="method-link"><a href="https://www.diaghunter.com/fr/captain-hunter">Ouvrir Captain Hunter, l’assistant IA sur diaghunter.com ↗</a></p>
+  </section>`)
+
+const primaryLinks = [
+  ['/#prestations','Prestations'],
+  ['/#secteurs','Secteurs'],
+  ['/photos-de-chantier','Chantiers'],
+  ['/#references','Références'],
+  ['/methodes-intervention','Méthodes d’intervention'],
+  ['/#questions','FAQ']
+].map(([href,label]) => `<a href="${href}">${label}</a>`).join('')
+
 page('/404','Page introuvable','Retrouvez les prestations Diag Hunter.', intro('Erreur 404','Page introuvable','Retrouvez les diagnostics ou accédez directement à la demande de devis.') + '<div class="wrap section">' + button('Demander un devis') + '</div>',false)
 
 function layout(path, {title,description,body,index}) {
   const canonical = domain + path
   const fullTitle = title + ' | Diag Hunter'
-  const imagePath = path === '/photos-de-chantier' ? '/chantiers/desamiantage-zone.webp' : '/plateau-bureaux-cure.webp'
+  const images = {
+    '/photos-de-chantier':'/chantiers/couloir-zone-confinee-desamiantage.webp',
+    '/methodes-intervention':'/chantier-demolition-partielle-pelleteuse.webp',
+    '/amiante-avant-demolition':'/chantier-demolition-partielle-pelleteuse.webp',
+    ['/'+visualControl.slug]:'/chantiers/local-technique-apres-desamiantage.webp'
+  }
+  const imagePath = images[path] ?? '/chantier-curage-plateau-bureaux-beton.webp'
   const areaServed = departments.map(([,name]) => ({'@type':'AdministrativeArea',name}))
-  const provider = {'@context':'https://schema.org','@type':'ProfessionalService',name:'Diag Hunter',url:domain,image:domain+'/plateau-bureaux-cure.webp',areaServed}
+  const provider = {'@context':'https://schema.org','@type':'ProfessionalService',name:'Diag Hunter',url:domain,image:domain+'/chantier-curage-plateau-bureaux-beton.webp',areaServed}
   const gallerySchema = {
     '@context':'https://schema.org','@type':'ImageGallery',name:title,description,url:canonical,
     image:gallery.map(([id,,,caption]) => ({'@type':'ImageObject',contentUrl:domain+'/chantiers/'+id+'.webp',caption}))
   }
-  const schema = path === '/' ? provider : path === '/photos-de-chantier' ? gallerySchema : path === '/' + visualControl.slug
-    ? {'@context':'https://schema.org','@type':'Service',name:visualControl.name,description,url:canonical,provider:{'@type':'ProfessionalService',name:provider.name,url:domain},areaServed}
+  const service = services.find(([slug]) => path === '/' + slug)
+  const schema = path === '/' ? provider : path === '/photos-de-chantier' ? gallerySchema : service
+    ? {'@context':'https://schema.org','@type':'Service',name:service[1],description,url:canonical,image:domain+imagePath,provider:{'@type':'ProfessionalService',name:provider.name,url:domain},areaServed}
     : null
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}${imagePath}"><link rel="stylesheet" href="/style.css">${schema ? '<script type="application/ld+json">' + JSON.stringify(schema) + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}${['/methodes-intervention','/photos-de-chantier'].includes(path) ? '<script defer src="/methodes.js"></script>' : ''}${path === '/photos-de-chantier' ? '<script defer src="/galerie.js"></script>' : ''}</head>
-  <body><a class="skip" href="#contenu">Aller au contenu</a><header><div class="wrap header-inner"><a class="brand" href="/">${logo}<span>DIAGNOSTIC IMMOBILIER</span></a><nav aria-label="Navigation principale"><a href="/#prestations">Prestations</a><a href="/#secteurs">Secteurs</a><a href="/photos-de-chantier">Chantiers</a><a href="/#references">Références</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/#questions">FAQ</a></nav>${button('Demander un devis')}</div></header>
-  <main id="contenu">${body}</main><footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Sylvain Poully · Fontenay-aux-Roses</p></div><div><h2>Diag Hunter</h2><a href="/#prestations">Prestations</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/photos-de-chantier">Photos de chantier</a><a href="/amiante-liste-c">Amiante · Liste C</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow,max-image-preview:large' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone-diag-hunter.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}${imagePath}"><link rel="stylesheet" href="/style.css">${schema ? '<script type="application/ld+json">' + JSON.stringify(schema) + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}${['/methodes-intervention','/photos-de-chantier'].includes(path) ? '<script defer src="/methodes.js"></script>' : ''}${path === '/photos-de-chantier' ? '<script defer src="/galerie.js"></script>' : ''}${path === '/assistant-diagnostic' ? '<script defer src="/assistant.js"></script>' : ''}</head>
+  <body><a class="skip" href="#contenu">Aller au contenu</a><header><div class="wrap header-inner"><a class="brand" href="/">${logo}<span>DIAGNOSTIC IMMOBILIER</span></a><nav class="desktop-nav" aria-label="Navigation principale">${primaryLinks}</nav><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale">${primaryLinks}</nav></details>${button('Demander un devis')}</div></header>
+  <main id="contenu">${body}</main><footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Sylvain Poully · Fontenay-aux-Roses</p></div><div><h2>Diag Hunter</h2><a href="/#prestations">Prestations</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/photos-de-chantier">Photos de chantier</a><a href="/amiante-liste-c">Amiante · Liste C</a><a href="/assistant-diagnostic">Aide au choix du diagnostic</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
 }
 await rm('dist',{recursive:true,force:true})
 await cp('public','dist',{recursive:true})
@@ -208,4 +239,10 @@ for (const [path,data] of pages) {
   await writeFile(filename,layout(path,data))
 }
 await writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: ' + domain + '/sitemap.xml\n')
-await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + [...pages].filter(([,data])=>data.index).map(([path])=>'<url><loc>' + domain + path + '</loc></url>').join('') + '</urlset>')
+const sitemap = [...pages].filter(([,data]) => data.index).map(([path,data]) => {
+  const relevantImages = new Set([...data.body.matchAll(/<img\b[^>]*?\ssrc="([^"]*)"[^>]*>/g)]
+    .map(([,src]) => src).filter(src => src.startsWith('/chantier') || src.startsWith('/chantiers/')))
+  const imageEntries = [...relevantImages].map(src => '<image:image><image:loc>' + escape(domain + src) + '</image:loc></image:image>').join('')
+  return '<url><loc>' + escape(domain + path) + '</loc>' + imageEntries + '</url>'
+}).join('')
+await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + sitemap + '</urlset>')

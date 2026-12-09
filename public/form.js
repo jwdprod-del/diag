@@ -58,3 +58,19 @@ if (form) {
   })
   form.querySelector('button[type=submit]').disabled = false
 }
+
+const copyQuote = document.querySelector('#copy-quote')
+if (copyQuote) {
+  const mailText = document.querySelector('#mail-text')
+  const copyStatus = document.querySelector('#copy-status')
+  copyQuote.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(mailText.value)
+      copyStatus.textContent = 'Texte copié.'
+    } catch {
+      mailText.focus()
+      mailText.select()
+      copyStatus.textContent = 'Le texte est sélectionné. Copiez-le depuis votre appareil.'
+    }
+  })
+}

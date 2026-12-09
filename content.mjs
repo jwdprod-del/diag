@@ -26,13 +26,13 @@ export const questions = [
   ['Le site est occupé, comment le signaler ?','Indiquez les heures d’accès, les zones occupées et les restrictions propres au bâtiment. Ces éléments permettent de prévoir les conditions d’intervention et la coordination avec le site.']
 ]
 export const references = [
-  ['SNCF','https://www.groupe-sncf.com/','sncf'],
-  ['CDC Habitat','https://groupe-cdc-habitat.com/','cdc'],
-  ['RATP','https://www.ratp.fr/groupe-ratp','ratp'],
-  ['Groupe Legendre','https://www.groupe-legendre.com/','legendre'],
-  ['VINCI Construction','https://www.vinci-construction.com/','vinci'],
-  ['Bouygues Construction','https://www.bouygues-construction.com/','bouygues'],
-  ['Direction générale de l’armement','https://www.defense.gouv.fr/dga','dga']
+  ['SNCF','https://www.groupe-sncf.com/','logo-sncf'],
+  ['CDC Habitat','https://groupe-cdc-habitat.com/','logo-cdc-habitat'],
+  ['RATP','https://www.ratp.fr/groupe-ratp','logo-groupe-ratp'],
+  ['Groupe Legendre','https://www.groupe-legendre.com/','logo-groupe-legendre'],
+  ['VINCI Construction','https://www.vinci-construction.com/','logo-vinci-construction'],
+  ['Bouygues Construction','https://www.bouygues-construction.com/','logo-bouygues-construction'],
+  ['Direction générale de l’armement','https://www.defense.gouv.fr/dga','logo-direction-generale-armement']
 ]
 
 export const visualControl = {
