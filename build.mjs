@@ -25,7 +25,7 @@ const refCards = references.map(([name,url,mark]) => `<a href="${url}">${mark ? 
 page('/','Repérage amiante avant travaux et démolition en Île-de-France','Diag Hunter, spécialiste du repérage amiante avant travaux et démolition en Île-de-France. Rénovation, réhabilitation, curage et démolition partielle. Contrôle visuel après désamiantage, plomb et termites.',`
 <section class="hero"><div class="wrap hero-grid">
   <div class="hero-copy"><p class="eyebrow"><span class="dot"></span> Diagnostic immobilier en Île-de-France</p><h1>Repérage amiante<br>avant <em>travaux</em><br>et démolition</h1>
-  <p>Décrivez votre chantier et transmettez vos plans à Sylvain Poully. Une visite préalable peut être organisée pour préciser le périmètre du devis.</p>
+  <p>Décrivez votre chantier et joignez vos plans à la demande de devis. Une visite préalable peut être organisée pour préciser le périmètre du devis.</p>
   <div class="actions">${button('Demander un devis')}</div></div>
   <figure><img src="/chantier-curage-plateau-bureaux-beton.webp" srcset="/chantier-curage-plateau-bureaux-beton-640.webp 640w, /chantier-curage-plateau-bureaux-beton.webp 1200w" sizes="(max-width: 710px) calc(100vw - 32px), (max-width: 1260px) 50vw, 600px" width="1200" height="800" fetchpriority="high" alt="Plateau de bureaux entièrement curé, avec les poteaux et les dalles en béton apparents"><figcaption>Interventions à Paris et dans les 8 départements franciliens</figcaption></figure>
 </div></section>
@@ -33,7 +33,7 @@ page('/','Repérage amiante avant travaux et démolition en Île-de-France','Dia
 <section class="wrap section" id="prestations">${heading('Prestations','Quel diagnostic pour votre chantier ?','Pour vos travaux de rénovation, travaux de réhabilitation, travaux de curage ou travaux de démolition partielle. Prestations pour les particuliers et les professionnels du bâtiment.')}<div class="services">${serviceCards}</div><div class="actions method-link"><a href="/methodes-intervention">Comment se déroule un diagnostic ? ↗</a><a href="/assistant-diagnostic">Quel diagnostic pour mon projet ? ↗</a></div></section>
 <section class="visit"><div class="wrap split"><div>${heading('Visite préalable','Un chantier complexe ? Rencontrons-nous sur place.','Un site occupé, plusieurs bâtiments ou des accès difficiles peuvent nécessiter une visite avant de chiffrer la mission.')}</div>${button('Demander une visite','/devis?visite=oui')}</div></section>
 <section class="wrap section" id="secteurs">${heading('Île-de-France','Secteurs d’intervention','Basé à Fontenay-aux-Roses, j’interviens dans les huit départements franciliens.')}<div class="areas">${areaCards}</div></section>
-<section class="reference"><div class="wrap section" id="references">${heading('Parcours professionnel','Références de missions passées','Organisations pour lesquelles Sylvain Poully a travaillé au cours de son parcours professionnel.')}<div class="reference-grid">${refCards}</div></div></section>
+<section class="reference"><div class="wrap section" id="references">${heading('Parcours professionnel','Références de missions passées','Organisations accompagnées au cours de missions de terrain ou de pilotage d’activité. <a href="/a-propos">Découvrir le parcours du fondateur ↗</a>')}<div class="reference-grid">${refCards}</div></div></section>
 <section class="wrap section faq" id="questions">${heading('Préparer votre chantier','Questions fréquentes sur le repérage amiante','Périmètre, documents et accès au site avant la demande de devis.')}<div>${renderFaq(questions)}${source}<h3>Après le désamiantage</h3>${renderFaq(visualControl.questions.slice(0, 3))}<p class="method-link"><a href="/${visualControl.slug}">Toutes les questions sur le contrôle visuel ↗</a></p></div></section>
 <section class="closing"><div class="wrap split"><h2>Parlons de votre chantier.</h2>${button('Demander un devis')}</div></section>`)
 
@@ -169,7 +169,7 @@ const methodCards = methods.map(({id,title,context,scope,method,report,source:[l
 
 page('/methodes-intervention','Méthodes d’intervention en diagnostic immobilier',
   'Découvrez comment Diag Hunter prépare et réalise les repérages amiante avant travaux et démolition, la recherche d’amiante et de HAP sur voirie et les diagnostics plomb et termites en Île-de-France.',`
-  ${intro('Diag Hunter · Sylvain Poully','Méthodes d’intervention','Du programme de travaux au rapport, découvrez comment se déroule votre diagnostic et ce que vous recevrez à l’issue de la mission.')}
+  ${intro('Diag Hunter','Méthodes d’intervention','Du programme de travaux au rapport, découvrez comment se déroule votre diagnostic et ce que vous recevrez à l’issue de la mission.')}
   <section class="wrap section method-page" aria-labelledby="deroulement">
     <div class="method-overview">
       <div><h2 id="deroulement">Du dossier au rapport</h2><ol class="method-steps">${steps.map(([title,text]) => `<li><strong>${title}</strong><p>${text}</p></li>`).join('')}</ol></div>
@@ -247,8 +247,25 @@ const primaryLinks = [
   ['/photos-de-chantier','Chantiers'],
   ['/#references','Références'],
   ['/methodes-intervention','Méthodes d’intervention'],
-  ['/#questions','FAQ']
+  ['/#questions','FAQ'],
+  ['/a-propos','À propos']
 ].map(([href,label]) => `<a href="${href}">${label}</a>`).join('')
+
+const founder = 'Sylvain Poully'
+page('/a-propos', founder + ' · Fondateur de Diag Hunter',
+  'Découvrez le parcours de Sylvain Poully, fondateur de Diag Hunter à Fontenay-aux-Roses. Plus de vingt ans dans le diagnostic immobilier et industriel, avec une spécialisation en amiante.',`
+  ${intro('Fondateur de Diag Hunter', founder, 'Plus de vingt ans dans le diagnostic immobilier et industriel, des interventions de terrain à l’encadrement technique et à la formation.')}
+  <section class="wrap section body-copy about-page">
+    <h2>Du terrain à la direction technique</h2>
+    <p>J’ai commencé par les prélèvements de polluants dans le bâtiment, puis je me suis spécialisé dans l’amiante avant travaux et avant démolition. J’ai ensuite encadré des équipes de diagnostiqueurs, dirigé des agences et piloté un pôle amiante industriel. J’y ai appris à coordonner les accès, les intervenants et les délais tout en gardant une attention particulière au périmètre de la mission.</p>
+    <h2>Ce que je fais avec Diag Hunter</h2>
+    <p>J’ai fondé Diag Hunter en 2022. Depuis Fontenay-aux-Roses, j’accompagne des particuliers et des professionnels en Île-de-France. Mon activité comprend l’appui technique aux projets amiante et la formation des diagnostiqueurs. Mes missions d’examinateur en certification et d’évaluateur technique complètent cette pratique du terrain.</p>
+    <h2>Ce que je veux développer</h2>
+    <p>Je souhaite donner davantage de place aux interventions sur site et au suivi opérationnel des dossiers. Pour chaque projet, je veux que le client sache ce qui sera examiné, quelles contraintes peuvent modifier le périmètre et comment lire les résultats avant de poursuivre ses travaux.</p>
+    <h2>Parlons de votre projet</h2>
+    <p>Indiquez les zones concernées, les travaux envisagés et vos contraintes d’accès. Vous pouvez joindre vos plans ou rapports à votre demande et demander une visite préalable si le périmètre doit être précisé.</p>
+    <div class="actions">${button('Demander un devis')}${button('Consulter les méthodes d’intervention', '/methodes-intervention', true)}</div>
+  </section>`)
 
 page('/404','Page introuvable','Retrouvez les prestations Diag Hunter.', intro('Erreur 404','Page introuvable','Retrouvez les diagnostics ou accédez directement à la demande de devis.') + '<div class="wrap section">' + button('Demander un devis') + '</div>',false)
 
@@ -270,12 +287,14 @@ function layout(path, {title,description,body,index}) {
     image:gallery.map(([id,,,caption]) => ({'@type':'ImageObject',contentUrl:domain+'/chantiers/'+id+'.webp',caption}))
   }
   const service = services.find(([slug]) => path === '/' + slug)
-  const schema = path === '/' ? provider : path === '/photos-de-chantier' ? gallerySchema : service
+  const profile = {'@context':'https://schema.org','@type':'ProfilePage',url:canonical,
+    mainEntity:{'@type':'Person',name:founder,jobTitle:'Fondateur de Diag Hunter',worksFor:{'@type':'Organization',name:provider.name,url:domain}}}
+  const schema = path === '/' ? provider : path === '/a-propos' ? profile : path === '/photos-de-chantier' ? gallerySchema : service
     ? {'@context':'https://schema.org','@type':'Service',name:service[1],description,url:canonical,image:domain+imagePath,provider:{'@type':'ProfessionalService',name:provider.name,url:domain},areaServed}
     : null
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow,max-image-preview:large' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone-diag-hunter.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}${imagePath}"><link rel="stylesheet" href="/style.css">${schema ? '<script type="application/ld+json">' + JSON.stringify(schema) + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}${['/methodes-intervention','/photos-de-chantier','/' + roadSurvey.slug].includes(path) ? '<script defer src="/methodes.js"></script>' : ''}${path === '/photos-de-chantier' ? '<script defer src="/galerie.js"></script>' : ''}<script defer src="/assistant.js"></script></head>
   <body><a class="skip" href="#contenu">Aller au contenu</a><header><div class="wrap header-inner"><a class="brand" href="/">${logo}<span>DIAGNOSTIC IMMOBILIER</span></a><nav class="desktop-nav" aria-label="Navigation principale">${primaryLinks}</nav><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale">${primaryLinks}</nav></details>${button('Demander un devis')}</div></header>
-  <main id="contenu">${body}</main>${path === '/assistant-diagnostic' ? '' : chatOverlay}<footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Sylvain Poully · Fontenay-aux-Roses</p></div><div><h2>Diag Hunter</h2><a href="/#prestations">Prestations</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/photos-de-chantier">Photos de chantier</a><a href="/amiante-liste-c">Amiante · Liste C</a><a href="/assistant-diagnostic">Aide au choix du diagnostic</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
+  <main id="contenu">${body}</main>${path === '/assistant-diagnostic' ? '' : chatOverlay}<footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Diagnostic immobilier en Île-de-France<br>Fontenay-aux-Roses (92)</p></div><div><h2>Diag Hunter</h2><a href="/a-propos">À propos</a><a href="/#prestations">Prestations</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/photos-de-chantier">Photos de chantier</a><a href="/amiante-liste-c">Amiante · Liste C</a><a href="/assistant-diagnostic">Aide au choix du diagnostic</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
 }
 await rm('dist',{recursive:true,force:true})
 await cp('public','dist',{recursive:true})
