@@ -137,3 +137,27 @@ small { display: block; color: var(--muted); font-weight: 400; }
 .reference-logo { display: block; width: 140px; height: 42px; object-fit: contain; }
 .reference-grid .reference-name { color: inherit; margin: 0; font-size: .83rem; }
 .reference-grid .arrow { position: absolute; right: 9px; top: 8px; }
+
+.method-link { margin: 20px 0 0; font-weight: 700; }
+.method-overview, .method-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.method-overview { align-items: start; margin-bottom: 48px; }
+.method-overview figure { margin: 0; }
+.method-overview img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.method-overview figcaption { margin-top: 6px; color: var(--muted); font-size: .85rem; }
+.method-steps { padding-left: 1.5rem; }
+.method-steps li { padding-left: .35rem; margin-bottom: .8rem; }
+.method-steps li::marker { color: #8d3c00; font-weight: 800; }
+.method-steps p { margin: 0; }
+.method-nav { flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 16px 0; }
+.method-nav a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: white; }
+.method-card { background: white; border: 1px solid var(--line); border-top: 3px solid #ae5104; border-radius: 9px; padding: 20px; scroll-margin-top: 24px; }
+.method-context { color: var(--muted); margin-top: 8px; }
+.method-card dt { font-weight: 800; }
+.method-card dd { margin: 0 0 12px; }
+.method-card p:last-child { margin-bottom: 0; }
+.method-quote { margin-top: 36px; }
+.method-quote p { max-width: 65ch; }
+@media (max-width: 710px) {
+  .method-overview, .method-cards { grid-template-columns: 1fr; }
+  .method-nav { border-top: 0; padding-top: 0; }
+}
