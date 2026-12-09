@@ -113,7 +113,7 @@ page('/methodes-intervention','Méthodes d’intervention en diagnostic immobili
   <section class="wrap section method-page" aria-labelledby="deroulement">
     <div class="method-overview">
       <div><h2 id="deroulement">Du dossier au rapport</h2><ol class="method-steps">${steps.map(([title,text]) => `<li><strong>${title}</strong><p>${text}</p></li>`).join('')}</ol></div>
-      <figure><img data-protected-image draggable="false" loading="lazy" src="/chantier.webp" width="1536" height="1024" alt="Casque et plans sur un chantier de réhabilitation"><figcaption>Illustration d’un chantier de réhabilitation</figcaption></figure>
+      <figure><img data-protected-image draggable="false" loading="lazy" src="/demolition-partielle.webp" width="1200" height="800" alt="Pelleteuse devant une partie de bâtiment en cours de démolition"><figcaption>Illustration d’un chantier de démolition partielle</figcaption></figure>
     </div>
     <h2 id="fiches">Les fiches par diagnostic</h2>
     <nav class="method-nav" aria-label="Fiches par diagnostic">${methodNav}</nav>
