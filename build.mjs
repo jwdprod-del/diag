@@ -1,3 +1,4 @@
+import { registerTools, prices as publicPrices, names as publicNames } from './tools-pages.mjs'
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { fields } from './fields.mjs'
 import { departments, services, questions, references, visualControl } from './content.mjs'
@@ -241,7 +242,11 @@ page('/assistant-diagnostic','Quel diagnostic immobilier pour votre chantier ?'
     <h2>Questions par sujet</h2><div class="method-cards">${topicCards}</div>
   </section>`)
 
+registerTools(page,intro,button)
 const primaryLinks = [
+  ['/diagnostics-immobiliers','Diagnostics'],
+  ['/simulateur-diagnostics','Simulateur'],
+  ['/blog','Blog'],
   ['/#prestations','Prestations'],
   ['/#secteurs','Secteurs'],
   ['/photos-de-chantier','Chantiers'],
@@ -292,17 +297,19 @@ function layout(path, {title,description,body,index}) {
   const schema = path === '/' ? provider : path === '/a-propos' ? profile : path === '/photos-de-chantier' ? gallerySchema : service
     ? {'@context':'https://schema.org','@type':'Service',name:service[1],description,url:canonical,image:domain+imagePath,provider:{'@type':'ProfessionalService',name:provider.name,url:domain},areaServed}
     : null
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8">${path === '/' ? '<meta name="business-profile-verification" content="BF7aXGdccyAGPIDOHsAVdJpTCfkvqGWsy4PBH7zjif0">' : ''}<meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow,max-image-preview:large' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone-diag-hunter.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}${imagePath}"><link rel="stylesheet" href="/style.css">${schema ? '<script type="application/ld+json">' + JSON.stringify(schema) + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}${['/methodes-intervention','/photos-de-chantier','/' + roadSurvey.slug].includes(path) ? '<script defer src="/methodes.js"></script>' : ''}${path === '/photos-de-chantier' ? '<script defer src="/galerie.js"></script>' : ''}<script defer src="/assistant.js"></script></head>
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8">${path === '/' ? '<meta name="business-profile-verification" content="BF7aXGdccyAGPIDOHsAVdJpTCfkvqGWsy4PBH7zjif0">' : ''}<meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${index ? 'index,follow,max-image-preview:large' : 'noindex,follow'}"><link rel="canonical" href="${canonical}"><link rel="icon" href="/icone-diag-hunter.png"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}${imagePath}"><link rel="stylesheet" href="/style.css">${schema ? '<script type="application/ld+json">' + JSON.stringify(schema) + '</script>' : ''}${path === '/devis' ? '<script defer src="/form.js"></script>' : ''}${['/methodes-intervention','/photos-de-chantier','/' + roadSurvey.slug].includes(path) ? '<script defer src="/methodes.js"></script>' : ''}${path === '/photos-de-chantier' ? '<script defer src="/galerie.js"></script>' : ''}<script defer src="/assistant.js"></script><script defer src="/tools-data.js"></script><script defer src="/tools.js"></script></head>
   <body><a class="skip" href="#contenu">Aller au contenu</a><header><div class="wrap header-inner"><a class="brand" href="/">${logo}<span>DIAGNOSTIC IMMOBILIER</span></a><nav class="desktop-nav" aria-label="Navigation principale">${primaryLinks}</nav><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale">${primaryLinks}</nav></details>${button('Demander un devis')}</div></header>
   <main id="contenu">${body}</main>${path === '/assistant-diagnostic' ? '' : chatOverlay}<footer><div class="wrap footer-grid"><div><a href="/" class="footer-brand">${logo}</a><p>Diagnostic immobilier en Île-de-France<br>Fontenay-aux-Roses (92)</p></div><div><h2>Diag Hunter</h2><a href="/a-propos">À propos</a><a href="/#prestations">Prestations</a><a href="/methodes-intervention">Méthodes d’intervention</a><a href="/photos-de-chantier">Photos de chantier</a><a href="/amiante-liste-c">Amiante · Liste C</a><a href="/assistant-diagnostic">Aide au choix du diagnostic</a><a href="/#secteurs">Île-de-France</a><a href="/devis">Demande de devis</a></div><div><h2>Informations</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité et RGPD</a><a href="/cookies">Cookies</a></div></div></footer></body></html>`
 }
 await rm('dist',{recursive:true,force:true})
 await cp('public','dist',{recursive:true})
+await writeFile('dist/tools-data.js','const DH_DATA = '+JSON.stringify({prices:publicPrices,names:publicNames})+';')
 for (const [path,data] of pages) {
   const filename = path === '/' ? 'dist/index.html' : 'dist' + path + '.html'
   await mkdir(filename.substring(0,filename.lastIndexOf('/')),{recursive:true})
   await writeFile(filename,layout(path,data))
 }
+await writeFile('dist/llms.txt','# Diag Hunter\n\n' + [...pages].filter(([,p])=>p.index).map(([path,p])=>'- ['+p.title+']('+domain+path+')').join('\n'))
 await writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: ' + domain + '/sitemap.xml\n')
 const sitemap = [...pages].filter(([,data]) => data.index).map(([path,data]) => {
   const relevantImages = new Set([...data.body.matchAll(/<img\b[^>]*?\ssrc="([^"]*)"[^>]*>/g)]
